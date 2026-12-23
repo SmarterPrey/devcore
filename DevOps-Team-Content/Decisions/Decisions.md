@@ -120,6 +120,16 @@ The choices that shape Trellis, each with what was weighed in making it. They ar
 - A handle prefix shows who owns a branch and matches how automation already names its branches.
 - New sprints are created with a default name and have to be renamed to the format.
 
+### An unfinished issue needs a status update before it moves sprint
+
+**Decision.** At the end of a sprint, unassigned unfinished issues move to the next sprint automatically. An assigned issue moves only when its assignee gives a status update, which is posted on the issue.
+
+**Considerations.**
+- Moving everything automatically hides why work slipped. Requiring the update keeps the reason beside the work.
+- Nobody can answer for an unassigned issue, so holding it back would only leave it stranded.
+- A scheduled workflow cannot read a project without a stored key, so the steps are run by people under their own sign-in.
+- GitHub does not record a change of sprint on the issue, so the script writes a comment and a label.
+
 ### A change request is a label on the issue
 
 **Decision.** The change request that approves an issue is recorded as a label, `cr:<six digits>`.

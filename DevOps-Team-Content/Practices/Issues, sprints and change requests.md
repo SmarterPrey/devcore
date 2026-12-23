@@ -26,7 +26,19 @@ Sprints are an iteration field named `Sprint` on the project: two weeks each, th
 
 - Put an issue in a sprint by setting its `Sprint` value.
 - A view filtered on `sprint:@current` always shows the sprint in progress; `@next` shows the one being planned.
-- When a sprint ends, move unfinished issues to the next one by hand.
+
+### Closing a sprint
+
+An issue is unfinished when it is open and its status is not Done. Unfinished issues do not move by themselves; a script in the repository, `sprint.sh`, does it in two steps.
+
+1. **Whoever closes the sprint runs `sprint.sh rollover`.** Unassigned unfinished issues move to the next sprint, each with a comment saying so. Each assigned issue stays where it is, and its assignee is asked on the issue, once, for a status update.
+2. **Each assignee runs `sprint.sh update`.** For every unfinished issue assigned to them, it asks what was done and why the issue was not finished. The answer is required. It is posted on the issue, and only then does the issue move to the next sprint.
+
+Every issue that moves gets a comment naming both sprints and the label `carried-over`. GitHub keeps no record of a change of sprint on the issue, so the comment and label are that record, and the label shows how often work slips.
+
+`sprint.sh status` lists what is unfinished, and `--dry-run` shows what either step would do without changing anything.
+
+The script runs under a person's own GitHub sign-in. A workflow cannot do this job: its token cannot read a project, and no key is stored to give it access.
 
 Milestones are not used for sprints.
 

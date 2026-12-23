@@ -87,6 +87,9 @@ As the owner, I want every recommendation made while working here to be written 
 - R8.5 An issue that already covers the work is updated, not duplicated.
 - R8.6 Issues follow the rule against identifying values, as every tracked file does.
 - R8.7 These rules are part of the agent instructions (R5), so they bind Claude Code and Copilot alike.
+- R8.8 Every pull request into `main` links at least one issue with a closing keyword. A check fails a pull request that links none, and a release is refused if a merged pull request has none.
+- R8.9 Sprints are tracked with an iteration field on a GitHub Project: two weeks each. Milestones are not used for sprints. An issue's sprint is set on the project, and unfinished issues are moved to the next sprint by hand when one ends.
+- R8.10 A change request covers one or more issues and is recorded on each as a label, `cr:<six digits>`, set by a maintainer. It is a label, not a project field, because a workflow can read a label with the run's own token and cannot read a project (spec 0001, R10).
 
 ## Out of scope
 

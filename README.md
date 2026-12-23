@@ -171,6 +171,18 @@ Open a pull request against `main`. A change that spans directories lands as one
 
 Dependencies are checked twice by Socket. Its GitHub app comments on any pull request that changes a `package.json` or `package-lock.json`, and every workflow installs through Socket Firewall (`sfw npm ci`), which stops the run if a package is confirmed malware. Before any deploy, the `assess` job does the same for the whole repository. The app applies Socket's Comprehensive security policy, set in the Socket dashboard. Socket does not open pull requests on its own yet.
 
+### Sprints, issues and change requests
+
+Work is planned in a GitHub Project and traced through issues.
+
+- **Sprints** are an iteration field named `Sprint` on the project: two weeks each, the first starting 2026-12-23. Later sprints follow the same cadence without being created by hand. Put an issue in a sprint by setting its `Sprint` value; a view filtered on `sprint:@current` always shows the sprint in progress, and `@next` the one being planned.
+- **At the end of a sprint**, move what is unfinished to the next one. Nothing moves by itself.
+- **Milestones are not used for sprints.** They are free for grouping what went into a release.
+- **Issues** are the unit of work. Every pull request into `main` links one with `Closes #<number>`, and the `linked-issue` check fails a pull request that links none.
+- **Change requests** cover issues. A maintainer labels the issue `cr:<six digits>`, and a production release is refused unless every issue behind it carries the label for the release's change request (see Stages and releases).
+
+Sprint data lives on the project, not on the issue, and workflows cannot read it. Anything a workflow must check, such as the change request, is recorded on the issue.
+
 ## Ownership and review
 
 There is no CODEOWNERS file. Anyone with write access can change any directory, and review is by convention: ask the owning team (see the Layout table) to review changes to their directory.

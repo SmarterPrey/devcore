@@ -73,7 +73,7 @@ A unit is one directory directly under `skills/`, `mcp-servers/`, `agents/`, or 
 - R8.4 This repository's name, organization, and identifiers appear nowhere in a unit, in source or in committed configuration. They are supplied at deploy time (R9).
 - R8.5 Units share no code with each other. Small duplication (for example the stage-prefix helper) is accepted.
 - R8.6 Each unit has a README covering what it deploys, prerequisites, inputs, commands, the permissions its deploy role needs, and a workflow to copy. Each `package.json` declares its license.
-- R8.7 Deployment steps live in one reusable workflow. A unit's own workflow declares only triggers and inputs, and the reusable workflow contains no step specific to one unit.
+- R8.7 Deployment steps live in one reusable workflow that contains no step specific to one unit. A unit declares what it needs in its own directory: a small configuration file, its `package.json` scripts, and optional scripts run before and after the deploy.
 
 ### R9. No identifying values in the repository
 
@@ -93,6 +93,19 @@ As the owner of a public repository, I want no committed file to identify my acc
 - R9.6 Documentation uses fixed placeholders (`<ACCOUNT_ID>`, `<ORG>/<REPO>`, `example.com`) or commands that derive the value.
 - R9.7 A check runs on every push and pull request and fails when R9.1 is violated. The same check can run locally before a commit. Its list of specific names to reject is itself held outside the repository.
 - R9.8 Per-user editor state is not tracked: Obsidian workspace state and plugin settings files.
+
+### R10. No stored credentials
+
+As the owner of this project, I want nothing in it to depend on an API token or key, so that there is no long-lived secret to leak, rotate, or hand to someone adopting a unit.
+
+This is a design principle: it applies to every spec and every unit, not only to this restructure.
+
+- R10.1 No implementation uses an API token, API key, personal access token, cloud access key, password, or client secret. That covers code, workflows, scripts, and anything a unit needs at run time.
+- R10.2 One system proves its identity to another in one of three ways only: a GitHub App installation, identity federation, or OIDC.
+- R10.3 Credentials a platform issues for a single run and never stores are the product of those three and are allowed: the workflow's own `GITHUB_TOKEN`, and the AWS role session a workflow gets by OIDC.
+- R10.4 A tool or service that works only with a stored token or key is not adopted. Where it has a keyless form, only that form is used.
+- R10.5 The stores named in R9.3 hold identifiers and configuration. They never hold a credential.
+- R10.6 Any proposal in a spec or an issue states how each new integration authenticates. One that needs a token or key is rejected or redesigned before work starts.
 
 ## Out of scope
 

@@ -1,0 +1,88 @@
+name: Pipeline
+
+# Builds and deploys one unit. Called by deploy.yml once per unit; it has no step that belongs to a
+# particular unit. What a unit needs beyond the standard steps lives in the unit:
+#
+#   deploy.json              role variable, tier, whether it builds an arm64 image, extra paths to watch
+#   package.json scripts     build, check and validate run if present; deploy is required
+#   scripts/pre-deploy.sh    optional; prints extra CDK arguments
+#   scripts/post-deploy.sh   optional; runs after the deploy, and its output goes to the run summary
+on:
+  workflow_call:
+    inputs:
+      unit:
+        description: Path of the unit directory
+        required: true
+        type: string
+      role-variable:
+        description: Name of the environment variable holding the deploy role ARN
+        required: true
+        type: string
+      arm64:
+        description: The unit builds an arm64 container image
+        type: boolean
+        default: false
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    name: ${{ inputs.unit }}
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'dev' && 'dev' || 'production' }}
+    # One deploy of a unit per branch at a time; a newer push waits instead of cancelling.
+    concurrency:
+      group: deploy-${{ inputs.unit }}-${{ github.ref_name }}
+      cancel-in-progress: false
+    env:
+      STAGE: ${{ github.ref_name == 'dev' && 'dev' || 'prod' }}
+      STACK_PREFIX: ${{ github.ref_name == 'dev' && 'dev-' || '' }}
+    defaults:
+      run:
+        working-directory: ${{ inputs.unit }}
+    steps:
+      - uses: actions/checkout@v5
+      # Socket Firewall blocks packages confirmed as malware at install time. It works by filtering
+      # registry downloads, so the npm cache is off: a cached package would never be checked.
+      # Not pinned on purpose: the action follows its main branch and downloads the newest firewall.
+      - uses: socketdev/action@main
+        with:
+          mode: firewall
+          shims: 'false'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # AgentCore Runtime is arm64-only; the runner is x86, so the image builds under emulation.
+      - if: inputs.arm64
+        uses: docker/setup-qemu-action@v4
+        with:
+          platforms: arm64
+      - if: inputs.arm64
+        uses: docker/setup-buildx-action@v4
+      # Short-lived credentials by OIDC. The role is the one named in the unit's deploy.json, read
+      # from the environment (dev or production) this job runs in.
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars[inputs.role-variable] }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - if: inputs.arm64
+        uses: aws-actions/amazon-ecr-login@v2
+        with:
+          registry-type: public
+      # A container build inside a unit runs its own npm ci, outside the firewall, on the same
+      # lockfile that this step and the assessment job have already installed through it.
+      - run: sfw npm ci
+      - run: npm run build --if-present
+      - run: npm run check --if-present
+      - run: npm run validate --if-present
+      - name: Deploy
+        run: |
+          extra=""
+          if [ -x scripts/pre-deploy.sh ]; then extra=$(scripts/pre-deploy.sh); fi
+          # shellcheck disable=SC2086  # extra holds separate arguments
+          npm run deploy -- -c stage="$STAGE" $extra
+      - name: After deploy
+        run: |
+          if [ -x scripts/post-deploy.sh ]; then scripts/post-deploy.sh >> "$GITHUB_STEP_SUMMARY"; fi

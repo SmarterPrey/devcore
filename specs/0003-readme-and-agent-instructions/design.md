@@ -57,7 +57,7 @@ Every unit shares three script names today (`check`, `synth`, `deploy`), which i
 | Install, build, lint, test commands | README "Working here" for the shared ones; unit README for the rest |
 | Branch conventions, checks on push | README "Working here" |
 | Local debugging | Unit README "Commands" |
-| Coding conventions, boundaries, areas not to modify, secret handling, review expectations, definition of done | `AGENTS.md` |
+| Coding conventions, boundaries, areas not to modify, secret handling and the no-stored-credentials rule (spec 0001, R10), review expectations, definition of done | `AGENTS.md` |
 | Test categories and where tests live | README "Working here", one or two lines |
 | What to run before finishing | `AGENTS.md` |
 | External integrations | Unit README "Prerequisites" |

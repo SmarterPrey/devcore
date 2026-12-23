@@ -1,9 +1,12 @@
 {
   "name": "agentregistry",
   "private": true,
-  "workspaces": ["packages/*"],
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",
-    "synth": "npm run synth --workspaces --if-present"
+    "synth": "npm run synth --workspaces --if-present",
+    "deploy": "npm run deploy --workspaces --if-present --"
   }
 }

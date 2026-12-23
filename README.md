@@ -43,21 +43,30 @@ npm run synth
 
 ## Deployment
 
-Each part deploys on its own through GitHub Actions (`.github/workflows`), triggered by changes to its directory on `main` or run manually:
+One workflow, `deploy.yml`, deploys every CDK part. A part is any directory with a `deploy.json`. A push to `main` or `dev` deploys the parts it changed, in this order:
 
-| Workflow | Deploys | Role variable |
-|---|---|---|
-| `deploy-registries.yml` | `AgentRegistries` stacks (Kiro and Quick as separate jobs) | `REGISTRIES_DEPLOY_ROLE_ARN` |
-| `deploy-skills.yml` | `AgentsSkills/skills-publisher`, publishing `skills/*` as registry records | `SKILLS_DEPLOY_ROLE_ARN` |
-| `deploy-agents.yml` | each changed `AgentsSkills/agents/*` CDK app | `AGENTS_DEPLOY_ROLE_ARN` |
-| `deploy-quick-enterprise-config.yml` | `quick-enterprise-configuration` | `QUICK_CONFIG_DEPLOY_ROLE_ARN` |
-| `publish-kiro-enterprise-config.yml` | `kiro-enterprise-configuration`, then uploads `mcp-registry.json` | `KIRO_CONFIG_DEPLOY_ROLE_ARN` |
-| `deploy-kiro-usage-logging.yml` | `kiro-usage-logging` | `USAGE_LOGGING_DEPLOY_ROLE_ARN` |
-| `sync-devops-content.yml` | `DevOps-Team-Content/**` Markdown to the devops-content S3 bucket | `CONTENT_SYNC_ROLE_ARN` |
+1. **discover** lists the changed parts.
+2. **assess** installs every lockfile in the repository through Socket Firewall and reads the Socket app's checks on the commit. It has no AWS access, and nothing deploys unless it passes.
+3. **tier 1** deploys the parts that others read outputs from; **tier 2** deploys the rest once tier 1 succeeds.
+
+Each part is deployed by the same reusable workflow, `pipeline.yml`, which has no step for a particular part. A part's `deploy.json` names its role variable and tier, and optional `scripts/pre-deploy.sh` and `scripts/post-deploy.sh` hold anything it needs around the deploy.
+
+| Part | Tier | Role variable | Extras |
+|---|---|---|---|
+| `AgentRegistries` (Kiro and Quick stacks) | 1 | `REGISTRIES_DEPLOY_ROLE_ARN` | reads the devops-content endpoint before deploying |
+| `kiro-enterprise-configuration` | 1 | `KIRO_CONFIG_DEPLOY_ROLE_ARN` | uploads `mcp-registry.json` after deploying; also deploys when `AgentRegistries/shared/remote-mcp-servers.json` changes |
+| `kiro-usage-logging` | 1 | `USAGE_LOGGING_DEPLOY_ROLE_ARN` | |
+| `AgentsSkills/skills-publisher` | 2 | `SKILLS_DEPLOY_ROLE_ARN` | also deploys when `AgentsSkills/skills/` changes |
+| `quick-enterprise-configuration` | 2 | `QUICK_CONFIG_DEPLOY_ROLE_ARN` | |
+| `AgentsSkills/agents/*` | 2 | `AGENTS_DEPLOY_ROLE_ARN` | arm64 image build; reads the Kiro sign-in pool before deploying |
+
+To deploy by hand, run `deploy.yml` with a part's directory, or `all`. A second workflow, `sync-devops-content.yml`, copies `DevOps-Team-Content/**` Markdown to the devops-content S3 bucket (`CONTENT_SYNC_ROLE_ARN`).
+
+Nothing here uses a stored token or key: AWS access is by GitHub OIDC, and the Socket checks use its GitHub app and its keyless firewall.
 
 ### Dev stage
 
-Pushes to `main` deploy prod. Pushes to a `dev` branch run the same workflows against a dev stage in the same account (`-c stage=dev`). Dev stacks and exports are prefixed `dev-` (`dev-KiroAgentGatewayStack`, `dev-AgentRegistries-KiroRegistryArn`). Names that only allow letters, digits and underscores use `dev_` instead (`dev_kiro_agent_gateway`, `dev_devops_content_mcp`). Dev has its own content bucket, which the sync workflow fills from the `dev` branch. Deploy it in the same order as prod. Run a workflow manually from `dev` to deploy dev; from any other branch it targets prod.
+Pushes to `main` deploy prod. Pushes to a `dev` branch run the same workflows against a dev stage in the same account (`-c stage=dev`). Dev stacks and exports are prefixed `dev-` (`dev-KiroAgentGatewayStack`, `dev-AgentRegistries-KiroRegistryArn`). Names that only allow letters, digits and underscores use `dev_` instead (`dev_kiro_agent_gateway`, `dev_devops_content_mcp`). Dev has its own content bucket, which the sync workflow fills from the `dev` branch. Deploy it in the same order as prod. Run `deploy.yml` manually from `dev` to deploy dev or from `main` to deploy prod; it refuses any other branch.
 
 ### Kiro registry sign-in (Cognito)
 
@@ -144,7 +153,7 @@ Create two GitHub environments, `production` and `dev`, and set `AWS_REGION` and
 
 Open a pull request against `main`. A change that spans directories lands as one commit.
 
-Dependencies are checked twice by Socket. Its GitHub app comments on any pull request that changes a `package.json` or `package-lock.json`, and every workflow installs through Socket Firewall (`sfw npm ci`), which stops the run if a package is confirmed malware. The app applies Socket's Comprehensive security policy, set in the Socket dashboard. Socket does not open pull requests on its own yet.
+Dependencies are checked twice by Socket. Its GitHub app comments on any pull request that changes a `package.json` or `package-lock.json`, and every workflow installs through Socket Firewall (`sfw npm ci`), which stops the run if a package is confirmed malware. Before any deploy, the `assess` job does the same for the whole repository. The app applies Socket's Comprehensive security policy, set in the Socket dashboard. Socket does not open pull requests on its own yet.
 
 ## Ownership and review
 

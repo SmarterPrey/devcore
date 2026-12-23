@@ -1,0 +1,148 @@
+name: Deploy
+
+# The one deploy workflow. A unit is any directory holding a deploy.json; a push deploys the units it
+# changed. Pushes to main deploy production; pushes to dev deploy the dev stage (dev- prefixed names)
+# in the same account. Editing this file or pipeline.yml alone deploys nothing.
+#
+#   discover   which units changed, and in which tier
+#   assess     dependency check for the whole repository; nothing deploys unless it passes
+#   tier1      units that others read outputs from
+#   tier2      everything else, after tier 1 succeeds
+#
+# No stored credentials: AWS access is by OIDC, and the dependency check uses Socket's keyless
+# firewall and GitHub app. Nothing here reads a secret.
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+    inputs:
+      unit:
+        description: Unit directory to deploy (for example kiro-usage-logging), or "all"
+        default: all
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    # A manual run from any other branch would deploy that branch's code to production.
+    if: github.ref_name == 'main' || github.ref_name == 'dev'
+    runs-on: ubuntu-latest
+    outputs:
+      tier1: ${{ steps.units.outputs.tier1 }}
+      tier2: ${{ steps.units.outputs.tier2 }}
+      any: ${{ steps.units.outputs.any }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: units
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          UNIT: ${{ inputs.unit }}
+        run: |
+          result=$(.github/scripts/discover-units.sh)
+          {
+            echo "tier1=$(jq -c .tier1 <<<"$result")"
+            echo "tier2=$(jq -c .tier2 <<<"$result")"
+            echo "any=$(jq -r .any <<<"$result")"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "### Units to deploy"
+            jq -r '(.tier1[] | "- tier 1: `\(.path)`"), (.tier2[] | "- tier 2: `\(.path)`")' <<<"$result"
+            if [ "$(jq -r .any <<<"$result")" = "false" ]; then echo "None: no unit changed."; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  assess:
+    needs: discover
+    if: needs.discover.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    # No environment and no id-token permission: this job cannot reach AWS.
+    permissions:
+      contents: read
+      checks: read
+    steps:
+      - uses: actions/checkout@v5
+      # Not pinned on purpose: the action follows its main branch and downloads the newest firewall.
+      - uses: socketdev/action@main
+        with:
+          mode: firewall
+          shims: 'false'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # Download every dependency of every unit through the firewall, without running install
+      # scripts. One package confirmed as malware anywhere in the repository stops every deploy,
+      # including units that do not use it.
+      - name: Install every lockfile through Socket Firewall
+        run: |
+          git ls-files | grep -E '(^|/)package-lock\.json$' | while read -r lock; do
+            dir=$(dirname "$lock")
+            echo "::group::$dir"
+            (cd "$dir" && sfw npm ci --ignore-scripts)
+            echo "::endgroup::"
+            echo "- \`$dir\`: installed through the firewall" >> "$GITHUB_STEP_SUMMARY"
+          done
+      # The Socket GitHub app applies the dashboard's security policy to commits that change a
+      # manifest or lockfile, and reports as a check on the commit. Wait for any that are running,
+      # and stop if one failed. The app only checks commits that are in a pull request, so finding
+      # none is reported and allowed.
+      - name: Read the Socket app's checks on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for _ in $(seq 1 30); do
+            runs=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" --paginate \
+              --jq '[.check_runs[] | select(.app.slug | test("socket"; "i")) | {name, status, conclusion}]' | jq -sc add)
+            if [ "$(jq '[.[] | select(.status != "completed")] | length' <<<"$runs")" = "0" ]; then break; fi
+            sleep 10
+          done
+          if [ "$(jq length <<<"$runs")" = "0" ]; then
+            echo "::notice::The Socket app has no check on this commit; the firewall result above is the only dependency check."
+            echo "- Socket app: no check on this commit" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          jq -r '.[] | "- Socket app: \(.name): \(.conclusion // .status)"' <<<"$runs" >> "$GITHUB_STEP_SUMMARY"
+          bad=$(jq -r '[.[] | select((.conclusion // "pending") | IN("success", "neutral", "skipped") | not) | .name] | join(", ")' <<<"$runs")
+          if [ -n "$bad" ]; then
+            echo "::error::Socket app checks did not pass: $bad"
+            exit 1
+          fi
+
+  tier1:
+    needs: [discover, assess]
+    if: needs.discover.outputs.tier1 != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        unit: ${{ fromJSON(needs.discover.outputs.tier1) }}
+    permissions:
+      id-token: write
+      contents: read
+    uses: ./.github/workflows/pipeline.yml
+    with:
+      unit: ${{ matrix.unit.path }}
+      role-variable: ${{ matrix.unit.roleVariable }}
+      arm64: ${{ matrix.unit.arm64 }}
+
+  tier2:
+    needs: [discover, assess, tier1]
+    # Runs when tier 1 passed or had nothing to do; never when the assessment or tier 1 failed.
+    if: >-
+      always() && needs.assess.result == 'success'
+      && (needs.tier1.result == 'success' || needs.tier1.result == 'skipped')
+      && needs.discover.outputs.tier2 != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        unit: ${{ fromJSON(needs.discover.outputs.tier2) }}
+    permissions:
+      id-token: write
+      contents: read
+    uses: ./.github/workflows/pipeline.yml
+    with:
+      unit: ${{ matrix.unit.path }}
+      role-variable: ${{ matrix.unit.roleVariable }}
+      arm64: ${{ matrix.unit.arm64 }}

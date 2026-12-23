@@ -4,7 +4,7 @@ Status: Draft (2026-12-23)
 
 Tracking issue: #11
 
-Requirement numbers refer to `requirements.md`. Start after 0001's first three commits are on `dev`.
+Requirement numbers refer to `requirements.md`. Start after 0001's first three commits are merged to `main`.
 
 ## Before starting
 
@@ -40,7 +40,7 @@ Requirement numbers refer to `requirements.md`. Start after 0001's first three c
 
 ## Verify against AWS (R8, R9)
 
-- [ ] 18. Deploy to dev. `cdk diff` should show a new image for each server and nothing else.
+- [ ] 18. Merge and let the dev stage deploy. `cdk diff` should show a new image for each server and nothing else.
 - [ ] 19. Look up one CloudFormation or S3 management event from the workflow run and record its `keyExchange` value.
 - [ ] 20. Run the devops-content image once with the list-buckets script and record the event's `keyExchange` value.
 - [ ] 21. If task 1 found AgentCore on the list, call a server from a client above its floor and record what CloudTrail shows; otherwise leave the row unconfirmed.

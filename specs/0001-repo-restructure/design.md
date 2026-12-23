@@ -82,7 +82,7 @@ The six CDK workflows repeated the same steps: check out, set up Node, assume th
 
 ### `deploy.yml`
 
-The only workflow with deploy triggers. It runs on every push to `main` and `dev`, and by hand for one unit or all of them. Four jobs:
+The only workflow with deploy triggers. It runs on every push to `main`, which deploys the dev stage; on a release tag, which deploys production; and by hand for one unit or all of them. Four jobs:
 
 | Job | What it does |
 |---|---|
@@ -231,22 +231,24 @@ This spec documents the convention. It verifies itself by build, synth, `cdk dif
 
 ## Rollout
 
-1. Work on a branch from `dev`.
-2. Commit 1: moves and deletions only. Commit 2: configuration-driven paths, existing workflows repointed, README, scaffolding. Commit 3: unit READMEs and the remaining reuse work (the single workflow and unit scripts already exist, from issue #16). Commit 4: identifying values removed and the check added.
-3. Verify locally (see tasks) before pushing.
-4. Merge commits 1 and 2 to `dev` first. Every workflow's filter matches, so all seven run at once. The skills publisher imports registry exports that already exist in dev, so ordering does not matter for this run.
-5. Confirm each run succeeded and changed nothing beyond the one expected image.
-6. Merge commit 3 to `dev` and confirm every unit deploys the same way.
-7. Create the secrets and parameters, then merge commit 4 to `dev`; an admin redeploys `GithubOidcStack`.
-8. Merge to `main` only after the open question about production is answered.
+The repository is trunk-based: `main` is the only long-lived branch. A merge to `main` deploys the changed units to the dev stage, and production changes only when a release tag with a change request is pushed.
 
-Splitting step 4 from step 6 means a failure points at either the move or the workflow rewrite, not both.
+1. Each of the four commits below is its own short-lived branch from `main` and its own pull request, linked to this spec's issue.
+2. Commit 1: moves and deletions only. Commit 2: configuration-driven paths, README, scaffolding. Commit 3: unit READMEs and the remaining reuse work (the single workflow and unit scripts already exist, from issue #16). Commit 4: identifying values removed and the check added.
+3. Verify locally (see tasks) before opening each pull request.
+4. Merge commits 1 and 2. Every unit's path changes, so all seven deploy to the dev stage in one run. The skills publisher imports registry exports that already exist there, so ordering does not matter for this run.
+5. Confirm the run succeeded and changed nothing beyond the one expected image.
+6. Merge commit 3 and confirm every unit deploys to the dev stage the same way.
+7. Create the secrets and parameters, then merge commit 4; an admin redeploys `GithubOidcStack`.
+8. Release to production with a tag and change request once the dev stage is confirmed. The moves change every unit's path, so the first release after them deploys every unit.
+
+Splitting step 4 from step 6 means a failure points at either the move or the remaining reuse work, not both.
 
 ## Risks
 
 - **All seven workflows run together.** Expected and harmless if the diffs are empty; the local `cdk diff` is the guard.
-- **Environment secrets in a called workflow.** The deploy role ARNs become environment-level secrets. The reusable workflow sets the environment on its own job and reads the value by name; confirm on `dev` that a secret resolves the way the variable does today. A role ARN is an identifier, not a credential, so holding it as a secret is within R10.
-- **Account number in logs.** CDK prints stack ARNs during deploy. GitHub masks a secret's exact value, not the account number inside it, so also enable the credentials action's account-masking option and read one deploy log on `dev` to confirm nothing shows.
+- **Environment secrets in a called workflow.** The deploy role ARNs become environment-level secrets. The reusable workflow sets the environment on its own job and reads the value by name; confirm on the dev stage that a secret resolves the way the variable does today. A role ARN is an identifier, not a credential, so holding it as a secret is within R10.
+- **Account number in logs.** CDK prints stack ARNs during deploy. GitHub masks a secret's exact value, not the account number inside it, so also enable the credentials action's account-masking option and read one dev-stage deploy log to confirm nothing shows.
 - **The name list is a secret that names things.** Anyone who can read repository secrets can read it; that is the same audience that already knows the names.
 - **In-flight branches conflict.** Three open branches (a dependency bump, a security review, and one opened by Dependabot) touch old paths. Merge or rebase them first; close the Dependabot pull request and let it reopen against the new path.
 - **Obsidian reopens the vault as new.** Obsidian tracks vaults by folder path, so `garden/` must be opened once as a vault. Settings travel with `.obsidian/`.
@@ -254,7 +256,7 @@ Splitting step 4 from step 6 means a failure points at either the move or the wo
 
 ## Open questions
 
-1. **What does a push to `main` do today?** Pushes to `main` target production, and the README says production is not deployed. Check the Actions history for `main` before merging this there, so the restructure does not become the first production deploy by accident.
+1. **What does a push to `main` do today?** Answered: a push to `main` deploys the dev stage only. Production is deployed, and changes only on a release tag with a change request, so merging the restructure cannot reach production by accident.
 2. **Rename folders inside the vault?** `Product Catalog` to `research` and `Excalidraw` to `diagrams` would read better on a public site, but it changes bucket keys, the Excalidraw plugin's folder settings, and the example path in two tool descriptions (`mcp-servers/devops-content/src/server.ts` and `infra/registries/shared/remote-mcp-servers.ts`), which changes registry records. Proposed: defer to the garden spec.
 3. **Keep `agents/` with only a placeholder in it?** Proposed: yes, so the layout is complete and `deploy-agents.yml` already covers it.
 4. **A license file in every unit?** A copied unit leaves the root `LICENSE` behind. Proposed: the `license` field plus a license line in each README, not nine copies of the file.

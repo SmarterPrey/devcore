@@ -144,6 +144,8 @@ Create two GitHub environments, `production` and `dev`, and set `AWS_REGION` and
 
 Open a pull request against `main`. A change that spans directories lands as one commit.
 
+Dependencies are checked twice by Socket. Its GitHub app comments on any pull request that changes a `package.json` or `package-lock.json`, and every workflow installs through Socket Firewall (`sfw npm ci`), which stops the run if a package is confirmed malware.
+
 ## Ownership and review
 
 There is no CODEOWNERS file. Anyone with write access can change any directory, and review is by convention: ask the owning team (see the Layout table) to review changes to their directory.

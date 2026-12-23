@@ -63,11 +63,15 @@ jobs:
         working-directory: AgentsSkills/agents/${{ matrix.agent }}
     steps:
       - uses: actions/checkout@v5
+      # Socket Firewall blocks packages confirmed as malware at install time. It works by filtering
+      # registry downloads, so the npm cache is off: a cached package would never be checked.
+      - uses: socketdev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
+        with:
+          mode: firewall
+          shims: 'false'
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: AgentsSkills/agents/${{ matrix.agent }}/package-lock.json
       # Agent images are linux/arm64 (AgentCore Runtime); build them under emulation.
       - uses: docker/setup-qemu-action@v4
         with:
@@ -82,7 +86,9 @@ jobs:
       - uses: aws-actions/amazon-ecr-login@v2
         with:
           registry-type: public
-      - run: npm ci
+      # The image build runs npm ci again inside Docker, outside the firewall. It installs this same
+      # lockfile, so a blocked package stops the job here, before any image is built.
+      - run: sfw npm ci
       - run: npm run build --if-present
       - run: npm run check --if-present
       # The devops-content runtime accepts Kiro's Cognito tokens. Read the pool and client from the Kiro registry

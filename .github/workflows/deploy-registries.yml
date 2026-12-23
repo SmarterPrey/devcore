@@ -39,16 +39,20 @@ jobs:
             stack: QuickAgentRegistryStack
     steps:
       - uses: actions/checkout@v5
+      # Socket Firewall blocks packages confirmed as malware at install time. It works by filtering
+      # registry downloads, so the npm cache is off: a cached package would never be checked.
+      - uses: socketdev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
+        with:
+          mode: firewall
+          shims: 'false'
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: AgentRegistries/package-lock.json
       - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.REGISTRIES_DEPLOY_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
-      - run: npm ci
+      - run: sfw npm ci
       - run: npm run build
 
       # The devops-content record needs the agent's endpoint. If that stack isn't deployed yet, the

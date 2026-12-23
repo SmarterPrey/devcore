@@ -1,0 +1,8 @@
+# Settings for the Socket GitHub app, which reviews dependency changes on pull requests.
+# Alert policy (what blocks, what warns) is set in the Socket dashboard, not here.
+version: 2
+
+# Comment on a pull request only when it changes what gets installed.
+triggerPaths:
+  - "package.json"
+  - "package-lock.json"

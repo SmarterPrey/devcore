@@ -33,15 +33,19 @@ jobs:
         working-directory: AgentsSkills/skills-publisher
     steps:
       - uses: actions/checkout@v5
+      # Socket Firewall blocks packages confirmed as malware at install time. It works by filtering
+      # registry downloads, so the npm cache is off: a cached package would never be checked.
+      - uses: socketdev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
+        with:
+          mode: firewall
+          shims: 'false'
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: AgentsSkills/skills-publisher/package-lock.json
       - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.SKILLS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
-      - run: npm ci
+      - run: sfw npm ci
       - run: npm run check
       - run: npm run deploy -- -c stage=$STAGE

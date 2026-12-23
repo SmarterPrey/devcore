@@ -54,6 +54,7 @@ jobs:
         if: always()
         run: |
           failed=""
+          fixes=""
           {
             echo ""
             echo "| Lockfile | Critical | High | Moderate | Low |"
@@ -74,11 +75,27 @@ jobs:
             if [ -n "$blocking" ]; then
               echo "::error file=$lock::High or critical vulnerabilities in $dir: $blocking"
               failed="$failed $dir"
+              # How to fix each one. Most are transitive: npm names the direct dependency to
+              # update when a lockfile refresh alone is not enough.
+              fixes="$fixes$(jq -r --arg dir "$dir" '.vulnerabilities[]
+                | select(.severity == "critical" or .severity == "high")
+                | "| `\($dir)` | `\(.name)` | \(.severity) | \(if .isDirect then "direct" else "transitive" end) | "
+                  + (if .fixAvailable == true then "`npm audit fix` (lockfile only)"
+                     elif .fixAvailable == false then "no fixed release: add an `overrides` entry or replace it"
+                     else "update `\(.fixAvailable.name)` to \(.fixAvailable.version)"
+                          + (if .fixAvailable.isSemVerMajor then " (major version)" else "" end) end)
+                  + " |"' <<<"$report")"$'\n'
             fi
           done < <(git ls-files | grep -E '(^|/)package-lock\.json$')
           if [ -n "$failed" ]; then
             echo "" >> "$GITHUB_STEP_SUMMARY"
-            echo "Blocked. Run \`npm audit\` in:$failed" >> "$GITHUB_STEP_SUMMARY"
+            {
+              echo "**Blocked.** Fix these, commit the lockfile, and push; the gate runs again."
+              echo ""
+              echo "| Lockfile | Package | Severity | Dependency | Fix |"
+              echo "|---|---|---|---|---|"
+              printf '%s' "$fixes"
+            } >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
       # What the pull request adds or changes, compared with main: npm packages and the actions

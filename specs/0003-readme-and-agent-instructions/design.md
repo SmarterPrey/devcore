@@ -8,7 +8,7 @@ Status: Draft (2026-12-23)
 |---|---|---|
 | Root `README.md` | What is this, and how do I start? | Explanation |
 | Unit `README.md` | How do I build, configure, deploy, and reuse this one thing? | Reference |
-| `AGENTS.md` and the three tool files | What must I do and not do here? | Rules |
+| `AGENTS.md` and the two tool files | What must I do and not do here? | Rules |
 | `specs/NNNN-*/` | Why is it this way, and what is changing? | Decision record |
 
 A sentence that fits two rows is written in the one further down this table and linked from the other. Rules win over explanation because a rule that drifts causes damage, and an explanation that drifts only confuses.
@@ -68,19 +68,18 @@ Every unit shares three script names today (`check`, `synth`, `deploy`), which i
 
 ## Agent instructions
 
-### One source, three deliveries
+### One source, two deliveries
 
-The rules live in `AGENTS.md` at the repository root. It is the name most coding tools have converged on, so tools beyond the three named here pick it up without further work.
+The rules live in `AGENTS.md` at the repository root. It is the name most coding tools have converged on, so other tools that look for it pick it up without anything being added for them.
 
 | Tool | File | How it gets the rules |
 |---|---|---|
 | Claude Code | `CLAUDE.md` | Imports the source with `@AGENTS.md`. Claude-only lines follow. |
 | GitHub Copilot | `.github/copilot-instructions.md` | Generated copy. Copilot's agent features read `AGENTS.md` directly, but not every Copilot feature does, and this file has no import syntax. |
-| Kiro | `.kiro/steering/project.md` | Generated copy with Kiro's front matter, set to always be included. Kiro gets a real steering file in its own directory, not a pointer. Kiro-only lines follow. |
 
-A script, `.github/scripts/sync-agent-instructions.sh`, writes the generated files from `AGENTS.md` and adds the first-line notice. The documentation check runs it and fails if the result differs from what is committed.
+A script, `.github/scripts/sync-agent-instructions.sh`, writes the generated file from `AGENTS.md` and adds the first-line notice. The documentation check runs it and fails if the result differs from what is committed.
 
-Tool-only lines are expected to be rare. One is known now: Kiro looks for specs under `.kiro/specs/`. While this repository keeps them in `specs/`, the steering file says where they are.
+Tool-only lines are expected to be rare. None is known now.
 
 ### What `AGENTS.md` contains
 
@@ -114,7 +113,7 @@ A few habits do most of the work:
 - **Placeholder phrases:** a short list ("to do", "coming soon", "not applicable", and similar) outside code blocks.
 - **Links:** every relative link in a tracked Markdown file resolves.
 - **Commands:** every `npm run` name in the root README exists as a script in at least one unit.
-- **Sync:** the generated tool files match the source.
+- **Sync:** the generated tool file matches the source.
 
 It cannot judge whether a page is enjoyable. That is what review is for; the check keeps the page from decaying between reviews.
 
@@ -130,13 +129,13 @@ It cannot judge whether a page is enjoyable. That is what review is for; the che
 Made on 2026-12-23:
 
 - **`AGENTS.md` is the source.** `CLAUDE.md` could have served, since Copilot can read a root `CLAUDE.md` as agent instructions, and that would have saved one file. `AGENTS.md` was chosen because visitors to a public repository bring tools that look for that name.
-- **Specs stay in `specs/` at the root, unless Kiro requires otherwise.** The root location reads better for visitors and is not tied to one tool.
-- **Kiro is used the way it expects to be used.** Its directory, `.kiro/`, is kept and holds real files in Kiro's own formats. Where Kiro's features only work from its own directory, that wins over the layout chosen here: if its spec features need specs under `.kiro/specs/`, the specs move there.
+- **Specs stay in `specs/` at the root.** The location reads better for visitors and is not tied to one tool.
+- **Claude Code and GitHub Copilot are the primary coding tools.** Instructions are delivered to those two and to nothing else.
+- **No tool-specific directories beyond those two.** The repository adds no `.kiro/` directory, steering files, or other files in a third tool's own format. This reverses an earlier draft that kept Kiro's directory. Kiro remains a product this repository deploys configuration for; it is not a tool the repository is shaped around.
 
 ## Open questions
 
-1. **Do Kiro's spec features work with specs outside `.kiro/specs/`?** Not confirmed while drafting. If they do not, the specs move to `.kiro/specs/` under the decision above, and 0001's layout and every link to `specs/` change with them.
-2. **The line limits.** 150 and 80 are judgments. Adjust after the first rewrite shows what fits.
+1. **The line limits.** 150 and 80 are judgments. Adjust after the first rewrite shows what fits.
 
 ## Sources
 
@@ -144,4 +143,3 @@ Tool documentation consulted on 2026-12-23:
 
 - Claude Code documentation, "Memory": importing files into `CLAUDE.md` and sharing `AGENTS.md` across tools.
 - GitHub Copilot documentation, "Adding repository custom instructions": the repository-wide file, path-specific files, and the agent instruction files Copilot recognizes.
-- Kiro's steering documentation was not retrievable through the documentation tool used, so Kiro's front matter and spec location are confirmed by trying them (open question 1).

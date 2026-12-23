@@ -48,13 +48,13 @@ As a visitor, I want to understand the project and get something running from on
 
 ### R4. Agent instructions have one source
 
-As someone using Claude Code, GitHub Copilot, or Kiro here, I want each tool to load the same rules without my maintaining three copies.
+As someone using Claude Code or GitHub Copilot here, I want both tools to load the same rules without my maintaining two copies.
 
 - R4.1 The rules are written once, in one file at the repository root.
-- R4.2 `CLAUDE.md`, `.github/copilot-instructions.md`, and a steering file under `.kiro/steering/` each deliver those rules to their tool. Each either imports the source or is generated from it.
+- R4.2 Claude Code and GitHub Copilot are the coding tools this project is maintained with. `CLAUDE.md` and `.github/copilot-instructions.md` each deliver the rules to their tool. Each either imports the source or is generated from it.
 - R4.3 A tool file may add lines that apply only to that tool, below the shared rules and clearly marked.
 - R4.4 A generated file says on its first line that it is generated and which file to edit.
-- R4.5 Each tool is used the way it expects. Its own directory and file formats are kept, and where a tool's features only work from its own directory, that takes precedence over this repository's layout.
+- R4.5 The repository holds no directory or file that exists only for another coding tool's conventions. In particular it has no `.kiro/` directory, no steering files, and specs stay in `specs/`. Other tools get the rules to the extent they read the source file on their own.
 
 ### R5. Agent instructions are rules, and few
 

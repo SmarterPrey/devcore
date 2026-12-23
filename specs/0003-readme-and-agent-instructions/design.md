@@ -10,6 +10,7 @@ Status: Draft (2026-12-23)
 | Unit `README.md` | How do I build, configure, deploy, and reuse this one thing? | Reference |
 | `AGENTS.md` and the two tool files | What must I do and not do here? | Rules |
 | `specs/NNNN-*/` | Why is it this way, and what is changing? | Decision record |
+| GitHub issue | What is still to do, and which commits did it? | Checklist and trail |
 
 A sentence that fits two rows is written in the one further down this table and linked from the other. Rules win over explanation because a rule that drifts causes damage, and an explanation that drifts only confuses.
 
@@ -83,15 +84,28 @@ Tool-only lines are expected to be rare. None is known now.
 
 ### What `AGENTS.md` contains
 
-Seven short groups, in the order an agent needs them. Each line is a rule with, at most, a link to its reason.
+Eight short groups, in the order an agent needs them. Each line is a rule with, at most, a link to its reason.
 
 1. **Start here.** Read the root README for the map. Read the unit's README before touching the unit. Check `specs/` for a spec covering the work.
-2. **Before changing anything.** Work inside one unit per change. If the work is not covered by a spec and is larger than a fix, write the spec first.
+2. **Before changing anything.** Find the GitHub issue for the work, or open one. Work inside one unit per change. If the work is not covered by a spec and is larger than a fix, write the spec first and link it from the issue.
 3. **Boundaries.** No source path leaves its unit. Units share no code. Keep the three shared script names. Do not rename stacks, exports, roles, or workflow files.
 4. **Never commit.** Identifying values (0001 R9). Cryptographic code or TLS settings (0002). Generated output: synthesized templates, context caches, build directories. Editor state.
 5. **Verify.** In each unit touched: install, run `check`, run `synth`, run its tests. Run the repository checks. For infrastructure, compare against the dev stage and report the difference.
 6. **Stop and ask.** Before deploying to production, merging to the main branch, changing an identity trust policy, deleting a stack or a bucket, or creating anything that bills monthly.
-7. **Done means.** Checks pass; the document that owns any changed command, path, input, or rule is updated; the spec's tasks are ticked; the summary says what was verified and what was not.
+7. **Done means.** Checks pass; the document that owns any changed command, path, input, or rule is updated; the spec's tasks and the issue's checklist are ticked; the summary says what was verified and what was not.
+8. **Issues.** Open an issue for anything you recommend and do not implement in the same session, before the session ends. Name the issue in every commit that works on it (`Refs #12`), and close it from the pull request (`Closes #12`). Search for an existing issue before opening one.
+
+## Issues
+
+Recommendations made while working are easy to lose: they sit in a conversation that ends. An issue is where one goes so it is still there next week.
+
+**What an issue holds.** Three parts, in this order: why the work matters; what to do, as a checklist; how to tell it is done. Plus a link to the spec, when one covers the work. The issue for tuning Socket is the model.
+
+**How issues and specs divide the work.** A spec records a decision and its reasons, and changes only when the decision does. An issue tracks the doing. Small work has an issue and no spec. Large work has both, and each links the other.
+
+**How an issue documents its commits.** GitHub lists every commit and pull request that mentions an issue on the issue's own page. So the rule is only to mention it: `Refs #12` in the body of each commit, and `Closes #12` in the pull request that finishes the work. Nothing is copied by hand.
+
+**What does not need an issue.** A fix made in the session it was found, a typo, a dependency bump opened by a bot.
 
 ## The voice
 

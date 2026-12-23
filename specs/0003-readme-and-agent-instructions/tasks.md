@@ -2,6 +2,8 @@
 
 Status: Draft (2026-12-23)
 
+Tracking issue: #12
+
 Requirement numbers refer to `requirements.md`. Start after 0001's commit 3, when the unit READMEs exist.
 
 ## Before starting
@@ -10,7 +12,7 @@ Requirement numbers refer to `requirements.md`. Start after 0001's commit 3, whe
 
 ## Agent instructions (R4, R5)
 
-- [ ] 2. Write `AGENTS.md` from the seven groups in `design.md`, within its limit.
+- [ ] 2. Write `AGENTS.md` from the eight groups in `design.md`, within its limit.
 - [ ] 3. Write `CLAUDE.md` with the import.
 - [ ] 4. Write `.github/scripts/sync-agent-instructions.sh`; generate `.github/copilot-instructions.md`.
 - [ ] 5. Open the repository in Claude Code and in Copilot and ask each to state the rule about cross-unit paths. Each should answer from the instructions.
@@ -37,4 +39,5 @@ Requirement numbers refer to `requirements.md`. Start after 0001's commit 3, whe
 ## Finish
 
 - [ ] 16. Have someone who has not seen the repository follow the quick start and say where they hesitated. Fix those places.
-- [ ] 17. Mark this spec Done.
+- [x] 17. Open an issue for each recommendation from earlier sessions that has no issue yet, and link each spec from the issue that tracks it (R8). Done on 2026-12-23: #9 to #15.
+- [ ] 18. Mark this spec Done.

@@ -2,6 +2,8 @@
 
 Status: Draft (2026-12-23)
 
+Tracking issue: #10
+
 Requirement numbers refer to `requirements.md`.
 
 ## Before starting

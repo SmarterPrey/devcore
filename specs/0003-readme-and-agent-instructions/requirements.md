@@ -59,7 +59,7 @@ As someone using Claude Code or GitHub Copilot here, I want both tools to load t
 ### R5. Agent instructions are rules, and few
 
 - R5.1 The source file is at most 80 lines.
-- R5.2 It covers: where to look first; what to do before changing anything; boundaries; what not to touch; how to verify; when to stop and ask; what done means.
+- R5.2 It covers: where to look first; what to do before changing anything; boundaries; what not to touch; how to verify; when to stop and ask; what done means; how issues are used.
 - R5.3 It states rules and links to the README or a spec for the reasons. It does not repeat the repository map, the quick start, or anything else the README holds.
 - R5.4 Every rule in it is one an agent could break. Advice that any competent contributor would follow anyway is left out.
 
@@ -75,6 +75,18 @@ As someone using Claude Code or GitHub Copilot here, I want both tools to load t
 - R7.1 A change that alters a command, a path, an input, or a rule updates the document that owns it in the same change.
 - R7.2 A check on every push and pull request fails when: a README is over its limits; a heading is empty; a placeholder phrase appears; a relative link points nowhere; a command named in the root README is not a script in any unit; or a tool file is out of step with the source.
 - R7.3 The same check runs locally.
+
+### R8. Recommendations and commits are tracked in issues
+
+As the owner, I want every recommendation made while working here to be written down where I will find it, and every feature's commits to be traceable from one place.
+
+- R8.1 A feature or change that is recommended during a working session and not implemented in that session is recorded as a GitHub issue before the session ends.
+- R8.2 An issue states why the work matters, what to do as a checklist, and how to tell it is done. It links the spec that covers it, if there is one.
+- R8.3 Work on a feature starts from its issue. If none exists, one is opened first.
+- R8.4 Every commit that implements a feature names its issue, and the pull request that completes it closes it, so the issue lists the commits that delivered it.
+- R8.5 An issue that already covers the work is updated, not duplicated.
+- R8.6 Issues follow the rule against identifying values, as every tracked file does.
+- R8.7 These rules are part of the agent instructions (R5), so they bind Claude Code and Copilot alike.
 
 ## Out of scope
 

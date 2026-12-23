@@ -2,6 +2,8 @@
 
 Status: Draft (2026-12-23)
 
+Tracking issue: #11
+
 Requirement numbers refer to `requirements.md`. Start after 0001's first three commits are on `dev`.
 
 ## Before starting

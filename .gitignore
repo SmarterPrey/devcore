@@ -147,3 +147,9 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# GitHub Copilot's local memory file. VS Code writes it when the user setting
+# chat.copilot.memory.local.enabled is on. It holds whatever Copilot chooses to
+# remember about the people and work in this repository, which is per-user
+# state and could include identifying details, so it is never committed.
+.github/copilot-memories.jsonl

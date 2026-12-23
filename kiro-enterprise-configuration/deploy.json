@@ -1,0 +1,7 @@
+{
+  "roleVariable": "KIRO_CONFIG_DEPLOY_ROLE_ARN",
+  "tier": 1,
+  "watch": [
+    "AgentRegistries/shared/remote-mcp-servers.json"
+  ]
+}

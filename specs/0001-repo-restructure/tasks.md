@@ -2,6 +2,8 @@
 
 Status: Draft (2026-12-23)
 
+Tracking issue: #10
+
 Requirement numbers refer to `requirements.md`.
 
 ## Before starting
@@ -44,9 +46,9 @@ Requirement numbers refer to `requirements.md`.
 ## Commit 3: reusable units (R8)
 
 - [ ] 26. `infra/skills-publisher` and `infra/quick-enterprise-config`: accept registry ARNs as context, falling back to the import (R8.3).
-- [ ] 27. Write `.github/workflows/cdk-deploy.yml` and convert one caller (`deploy-kiro-usage-logging.yml`, the simplest) on `dev` to confirm the environment variable resolves (R8.7).
-- [ ] 28. Move the Cognito lookup into `mcp-servers/devops-content/scripts/pre-deploy.sh` and the allow-list upload and invalidation into `infra/kiro-enterprise-config/scripts/post-deploy.sh` (R8.7).
-- [ ] 29. Convert the remaining five callers (R8.7).
+- [ ] 27. Replace the six CDK workflows with `deploy.yml` and `pipeline.yml`, each unit declaring itself in a `deploy.json` (R8.7). Done ahead of the restructure under issue #16; here, only confirm it still holds after the moves.
+- [ ] 28. Keep each unit's lookups and follow-up steps in its own `scripts/pre-deploy.sh` and `scripts/post-deploy.sh` (R8.7). Also done under issue #16.
+- [ ] 29. Update the `deploy.json` `watch` paths that point outside a unit to the new layout (R8.7).
 - [ ] 30. Write a README for each unit using the six sections in `design.md`; add the `license` field to each `package.json` (R8.6).
 - [ ] 31. Search each unit's source for `../` paths that leave the unit and for this repository's name; none may remain (R8.2, R8.4).
 
@@ -67,6 +69,7 @@ Requirement numbers refer to `requirements.md`.
 - [ ] 41. Stop tracking Obsidian workspace state and plugin settings files; ignore them in `garden/.gitignore` (R9.8).
 - [ ] 42. Write `security/scan-identifiers.sh`, the pattern file, and the allow-list; add `identifier-scan.yml`; store the name list as a secret (R9.7).
 - [ ] 43. Document the pre-commit hook and the parameter naming convention in the root README.
+- [ ] 43a. State the no-stored-credentials principle (R10) in the root README and in `AGENTS.md`; confirm the GitHub secret lists and the AWS secret stores hold no credential.
 
 ## Verify commit 4
 

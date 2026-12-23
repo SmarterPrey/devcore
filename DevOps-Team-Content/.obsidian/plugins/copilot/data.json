@@ -318,7 +318,7 @@
   "inlineEditCommands": [],
   "projectList": [],
   "lastDismissedVersion": null,
-  "lastShownStartupVersion": null,
+  "lastShownStartupVersion": "4.0.19",
   "passMarkdownImages": true,
   "enableAutonomousAgent": true,
   "enableCustomPromptTemplating": true,
@@ -455,7 +455,7 @@
       "info": {
         "id": "fable",
         "displayName": "Fable 5.1",
-        "description": "For your toughest challenges"
+        "description": "Most capable for your hardest and longest-running tasks"
       },
       "configuredModelId": "28dfff5b-78dc-4df4-a487-e632e4e28e88",
       "configuredAt": 1792955795379
@@ -733,6 +733,39 @@
       },
       "configuredModelId": "baeb9d6e-3cf6-49bc-967a-b24e8b01614e",
       "configuredAt": 1792955795380
+    },
+    {
+      "providerId": "8172ad9e-0a65-4501-a0c8-599ffca19eea",
+      "info": {
+        "id": "claude-fable-5-2",
+        "displayName": "Fable 5.2",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1000000,
+          "output": 128000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-11-09",
+        "cost": {
+          "input": 8,
+          "output": 40,
+          "cacheRead": 0.2,
+          "cacheWrite": 10
+        },
+        "description": "For your toughest challenges"
+      },
+      "configuredModelId": "737322fd-33ba-427e-abfa-bbe99550d7c9",
+      "configuredAt": 1794352912627
     }
   ],
   "backends": {
@@ -819,25 +852,6 @@
         "id": "deepseek-v4-pro",
         "displayName": "DeepSeek V4 Pro",
         "description": "A top-tier model for the hardest reasoning and agentic tasks.",
-        "toolCall": true,
-        "reasoning": true,
-        "reasoningEfforts": [],
-        "modalities": {
-          "input": [
-            "text"
-          ],
-          "output": [
-            "text"
-          ]
-        },
-        "limits": {
-          "context": 1048576
-        }
-      },
-      {
-        "id": "deepseek-v4-flash-0731",
-        "displayName": "DeepSeek V4 Flash 0731",
-        "description": "The July 2026 DeepSeek V4 Flash snapshot: fast, cheap, and broadly capable.",
         "toolCall": true,
         "reasoning": true,
         "reasoningEfforts": [],

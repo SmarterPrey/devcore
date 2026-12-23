@@ -1,0 +1,7 @@
+{
+  "roleVariable": "SKILLS_DEPLOY_ROLE_ARN",
+  "tier": 2,
+  "watch": [
+    "AgentsSkills/skills/"
+  ]
+}

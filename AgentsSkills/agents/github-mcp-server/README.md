@@ -48,6 +48,10 @@ The endpoint is the stack's `McpUrl` output. Every request needs both headers:
 
 With JWT sign-in, the access token comes from the Kiro registry's Cognito app client (see the root README).
 
+## Dependencies
+
+The adapter in `container/` uses only Go's standard library, so its `go.mod` lists no modules and there is nothing for a dependency scanner to report. The free edition of Socket Firewall does not cover Go. If the adapter ever takes a dependency, that gap needs closing first.
+
 ## Upgrade
 
 Update the tag and digest in `container/Dockerfile` together:

@@ -2,33 +2,71 @@ name: Sync DevOps content
 
 # Mirrors DevOps-Team-Content to the S3 bucket the devops-content MCP server reads from.
 # The bucket belongs to [dev-]DevopsContentMcpStack, so deploy that agent first. Dev syncs to the dev bucket.
-# Pushes to main deploy prod; pushes to dev deploy the dev stage (dev- / dev_ prefixed names) in the same
-# account, using the GitHub environment of that name for its variables.
+# Follows the same rule as deploy.yml: a push to main syncs the dev stage's bucket; production is
+# synced by a release tag (v*) carrying a change request ID, or by hand with stage=production.
 on:
   push:
-    branches: [main, dev]
+    branches: [main]
+    tags: ['v*']
     paths:
       - DevOps-Team-Content/**
       - .github/workflows/sync-devops-content.yml
   workflow_dispatch:
+    inputs:
+      stage:
+        description: Where to sync
+        type: choice
+        options: [dev, production]
+        default: dev
+      tag:
+        description: Production only. The release tag to sync
+      change-request:
+        description: Production only. The six-digit change request ID
 
 permissions:
-  id-token: write
   contents: read
 
-concurrency:
-  group: sync-devops-content-${{ github.ref_name }}
-  cancel-in-progress: false
-
 jobs:
-  sync:
+  plan:
     runs-on: ubuntu-latest
-    environment: ${{ github.ref_name == 'dev' && 'dev' || 'production' }}
-    env:
-      STAGE: ${{ github.ref_name == 'dev' && 'dev' || 'prod' }}
-      STACK_PREFIX: ${{ github.ref_name == 'dev' && 'dev-' || '' }}
+    permissions:
+      contents: read
+      pull-requests: read # the release check reads which issues each merged pull request links
+      issues: read
+    outputs:
+      environment: ${{ steps.plan.outputs.environment }}
+      ref: ${{ steps.plan.outputs.ref }}
+      change-request: ${{ steps.plan.outputs.change_request }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          IN_STAGE: ${{ inputs.stage }}
+          IN_TAG: ${{ inputs.tag }}
+          IN_CR: ${{ inputs.change-request }}
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/plan-release.sh | tee -a "$GITHUB_OUTPUT"
+
+  sync:
+    needs: plan
+    runs-on: ubuntu-latest
+    environment: ${{ needs.plan.outputs.environment }}
+    permissions:
+      id-token: write
+      contents: read
+    concurrency:
+      group: sync-devops-content-${{ needs.plan.outputs.environment }}
+      cancel-in-progress: false
+    env:
+      STACK_PREFIX: ${{ needs.plan.outputs.environment == 'dev' && 'dev-' || '' }}
+      CHANGE_REQUEST: ${{ needs.plan.outputs.change-request }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.plan.outputs.ref }}
       - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.CONTENT_SYNC_ROLE_ARN }}
@@ -45,3 +83,4 @@ jobs:
         run: |
           aws s3 sync DevOps-Team-Content "s3://$CONTENT_BUCKET/" --delete \
             --exclude "*" --include "*.md" --exclude ".*" --exclude "*/.*"
+          if [ -n "$CHANGE_REQUEST" ]; then echo "Synced under change request \`$CHANGE_REQUEST\`." >> "$GITHUB_STEP_SUMMARY"; fi

@@ -1,0 +1,11 @@
+# Settings for the Socket GitHub app, which reviews dependency changes on pull requests.
+#
+# Two settings live in the Socket dashboard, not in this file:
+#   - Security policy: Comprehensive.
+#   - Automatic pull requests from Socket: off for now.
+version: 2
+
+# Comment on a pull request only when it changes what gets installed.
+triggerPaths:
+  - "package.json"
+  - "package-lock.json"

@@ -43,21 +43,46 @@ npm run synth
 
 ## Deployment
 
-Each part deploys on its own through GitHub Actions (`.github/workflows`), triggered by changes to its directory on `main` or run manually:
+One workflow, `deploy.yml`, deploys every CDK part. A part is any directory with a `deploy.json`. Each run goes through these steps in order:
 
-| Workflow | Deploys | Role variable |
-|---|---|---|
-| `deploy-registries.yml` | `AgentRegistries` stacks (Kiro and Quick as separate jobs) | `REGISTRIES_DEPLOY_ROLE_ARN` |
-| `deploy-skills.yml` | `AgentsSkills/skills-publisher`, publishing `skills/*` as registry records | `SKILLS_DEPLOY_ROLE_ARN` |
-| `deploy-agents.yml` | each changed `AgentsSkills/agents/*` CDK app | `AGENTS_DEPLOY_ROLE_ARN` |
-| `deploy-quick-enterprise-config.yml` | `quick-enterprise-configuration` | `QUICK_CONFIG_DEPLOY_ROLE_ARN` |
-| `publish-kiro-enterprise-config.yml` | `kiro-enterprise-configuration`, then uploads `mcp-registry.json` | `KIRO_CONFIG_DEPLOY_ROLE_ARN` |
-| `deploy-kiro-usage-logging.yml` | `kiro-usage-logging` | `USAGE_LOGGING_DEPLOY_ROLE_ARN` |
-| `sync-devops-content.yml` | `DevOps-Team-Content/**` Markdown to the devops-content S3 bucket | `CONTENT_SYNC_ROLE_ARN` |
+1. **discover** lists the changed parts.
+2. **assess** is the dependency gate (`assess.yml`). It installs every lockfile through Socket Firewall, fails on any known vulnerability of high or critical severity (`npm audit`), and reads the Socket app's checks on the commit. It has no AWS access, and nothing deploys unless it passes.
+3. **tier 1** deploys the parts that others read outputs from; **tier 2** deploys the rest once tier 1 succeeds.
 
-### Dev stage
+Each part is deployed by the same reusable workflow, `pipeline.yml`, which has no step for a particular part. A part's `deploy.json` names its role variable and tier, and optional `scripts/pre-deploy.sh` and `scripts/post-deploy.sh` hold anything it needs around the deploy.
 
-Pushes to `main` deploy prod. Pushes to a `dev` branch run the same workflows against a dev stage in the same account (`-c stage=dev`). Dev stacks and exports are prefixed `dev-` (`dev-KiroAgentGatewayStack`, `dev-AgentRegistries-KiroRegistryArn`). Names that only allow letters, digits and underscores use `dev_` instead (`dev_kiro_agent_gateway`, `dev_devops_content_mcp`). Dev has its own content bucket, which the sync workflow fills from the `dev` branch. Deploy it in the same order as prod. Run a workflow manually from `dev` to deploy dev; from any other branch it targets prod.
+| Part | Tier | Role variable | Extras |
+|---|---|---|---|
+| `AgentRegistries` (Kiro and Quick stacks) | 1 | `REGISTRIES_DEPLOY_ROLE_ARN` | reads the devops-content endpoint before deploying |
+| `kiro-enterprise-configuration` | 1 | `KIRO_CONFIG_DEPLOY_ROLE_ARN` | uploads `mcp-registry.json` after deploying; also deploys when `AgentRegistries/shared/remote-mcp-servers.json` changes |
+| `kiro-usage-logging` | 1 | `USAGE_LOGGING_DEPLOY_ROLE_ARN` | |
+| `AgentsSkills/skills-publisher` | 2 | `SKILLS_DEPLOY_ROLE_ARN` | also deploys when `AgentsSkills/skills/` changes |
+| `quick-enterprise-configuration` | 2 | `QUICK_CONFIG_DEPLOY_ROLE_ARN` | |
+| `AgentsSkills/agents/*` | 2 | `AGENTS_DEPLOY_ROLE_ARN` | arm64 image build; reads the Kiro sign-in pool before deploying |
+
+The same gate runs on every pull request into `main` as the `assess` status, where it also reviews the packages and actions the pull request changes (GitHub dependency review). When it fails, fix the dependency in the same pull request; each push runs it again.
+
+A second workflow, `sync-devops-content.yml`, copies `DevOps-Team-Content/**` Markdown to the devops-content S3 bucket (`CONTENT_SYNC_ROLE_ARN`).
+
+Nothing here uses a stored token or key: AWS access is by GitHub OIDC, and the Socket checks use its GitHub app and its keyless firewall.
+
+### Stages and releases
+
+There are two stages in the same account, and there is no long-lived `dev` branch.
+
+- **Dev stage:** every push to `main` deploys the parts it changed. To try a branch before merging, run `deploy.yml` by hand with `stage` set to `dev`.
+- **Production:** deploys only from a release tag that starts with `v`, on a commit that is in `main`, with a six-digit change request ID. It deploys the parts changed since the previous release tag.
+
+To release, put the change request ID in the tag message and push the tag:
+
+```
+git tag -a v1.4.0 -m "Change-Request-ID: 123456"
+git push origin v1.4.0
+```
+
+Or run `deploy.yml` by hand with `stage` set to `production`, the tag, and the ID. A run without a valid tag or ID stops before anything deploys. Each issue is covered by a change request through a label, `cr:<six digits>`, which only maintainers can set. A release is refused if any pull request merged since the previous release links no issue, or links an issue without the label for the release's change request; the `linked-issue` check on each pull request catches that before merge (use `Closes #<number>` in the description). The ID is shown in the run summary of every job it deploys. The content sync workflow follows the same rule.
+
+Dev stacks and exports are prefixed `dev-` (`dev-KiroAgentGatewayStack`, `dev-AgentRegistries-KiroRegistryArn`). Names that only allow letters, digits and underscores use `dev_` instead (`dev_kiro_agent_gateway`, `dev_devops_content_mcp`). Dev has its own content bucket. Deploy it in the same order as prod.
 
 ### Kiro registry sign-in (Cognito)
 
@@ -144,13 +169,15 @@ Create two GitHub environments, `production` and `dev`, and set `AWS_REGION` and
 
 Open a pull request against `main`. A change that spans directories lands as one commit.
 
+Dependencies are checked twice by Socket. Its GitHub app comments on any pull request that changes a `package.json` or `package-lock.json`, and every workflow installs through Socket Firewall (`sfw npm ci`), which stops the run if a package is confirmed malware. Before any deploy, the `assess` job does the same for the whole repository. The app applies Socket's Comprehensive security policy, set in the Socket dashboard. Socket does not open pull requests on its own yet.
+
 ## Ownership and review
 
 There is no CODEOWNERS file. Anyone with write access can change any directory, and review is by convention: ask the owning team (see the Layout table) to review changes to their directory.
 
 ## Status
 
-- Production and the `dev` stage are both deployed in us-east-1: `github-oidc-setup`, both registries, the skills publisher, the devops-content agent, both enterprise configurations, and usage logging. The GitHub MCP server is deployed to `dev` only. The GitHub environments have no protection rules yet, so a merge to `main` deploys to production without a review step.
+- Production and the `dev` stage are both deployed in us-east-1: `github-oidc-setup`, both registries, the skills publisher, the devops-content agent, both enterprise configurations, and usage logging. The GitHub MCP server is deployed to `dev` only. A merge to `main` deploys the dev stage only; production needs a release tag and a change request ID. The GitHub environments have no protection rules yet, so that rule is enforced by the workflow, not by GitHub.
 - Kiro connects to the Kiro registry.
 - The `my-codereview` skill is published as a record in both registries, but Kiro can't connect to it yet.
 - The devops-content MCP server is deployed and registered, with JWT auth from the Kiro registry's Cognito pool, but it hasn't been tested from Kiro.

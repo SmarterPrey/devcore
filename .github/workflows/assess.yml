@@ -1,0 +1,145 @@
+name: Assess
+
+# Dependency gate for the whole repository. It runs two ways:
+#
+#   on a pull request into main   as the "assess" status on the pull request. If it fails, fix the
+#                                 dependency in the same pull request; each push runs it again.
+#   called by deploy.yml          before any unit deploys, to the dev stage or to production.
+#                                 If it fails, nothing deploys.
+#
+# It fails on: a package confirmed as malware (Socket Firewall), a known vulnerability of high or
+# critical severity in any lockfile (npm audit) or introduced by a pull request, including in the
+# actions that workflows use (GitHub dependency review), and a failed Socket app check.
+#
+# No stored credentials and no AWS access: every step is keyless or uses the run's own token.
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to assess; defaults to the one that started the run
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  assess:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: read
+      pull-requests: write # dependency review comments on the pull request when it fails
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+      # Not pinned on purpose: the action follows its main branch and downloads the newest firewall.
+      - uses: socketdev/action@main
+        with:
+          mode: firewall
+          shims: 'false'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # Download every dependency of every unit through the firewall, without running install
+      # scripts. One package confirmed as malware anywhere in the repository fails the gate.
+      - name: Install every lockfile through Socket Firewall
+        run: |
+          git ls-files | grep -E '(^|/)package-lock\.json$' | while read -r lock; do
+            dir=$(dirname "$lock")
+            echo "::group::$dir"
+            (cd "$dir" && sfw npm ci --ignore-scripts)
+            echo "::endgroup::"
+          done
+          echo "Malware: every lockfile installed through Socket Firewall." >> "$GITHUB_STEP_SUMMARY"
+      # Every lockfile is checked in full, not only what changed, so a vulnerability published
+      # after a dependency was added still stops the next deploy. If the advisory service cannot
+      # be reached the step fails: the gate closes when it cannot tell.
+      - name: Fail on high or critical vulnerabilities
+        if: always()
+        run: |
+          failed=""
+          fixes=""
+          {
+            echo ""
+            echo "| Lockfile | Critical | High | Moderate | Low |"
+            echo "|---|---|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          while read -r lock; do
+            dir=$(dirname "$lock")
+            report=$(cd "$dir" && npm audit --json || true)
+            counts=$(jq -r '.metadata.vulnerabilities | "\(.critical) | \(.high) | \(.moderate) | \(.low)"' <<<"$report" 2>/dev/null || true)
+            if [ -z "$counts" ]; then
+              echo "::error::npm audit gave no result for $dir"
+              echo "| \`$dir\` | no result | | | |" >> "$GITHUB_STEP_SUMMARY"
+              failed="$failed $dir"
+              continue
+            fi
+            echo "| \`$dir\` | $counts |" >> "$GITHUB_STEP_SUMMARY"
+            blocking=$(jq -r '[.vulnerabilities[] | select(.severity == "critical" or .severity == "high") | "\(.name) (\(.severity))"] | join(", ")' <<<"$report")
+            if [ -n "$blocking" ]; then
+              echo "::error file=$lock::High or critical vulnerabilities in $dir: $blocking"
+              failed="$failed $dir"
+              # How to fix each one. Most are transitive: npm names the direct dependency to
+              # update when a lockfile refresh alone is not enough.
+              fixes="$fixes$(jq -r --arg dir "$dir" '.vulnerabilities[]
+                | select(.severity == "critical" or .severity == "high")
+                | "| `\($dir)` | `\(.name)` | \(.severity) | \(if .isDirect then "direct" else "transitive" end) | "
+                  + (if .fixAvailable == true then "`npm audit fix` (lockfile only)"
+                     elif .fixAvailable == false then "no fixed release: add an `overrides` entry or replace it"
+                     else "update `\(.fixAvailable.name)` to \(.fixAvailable.version)"
+                          + (if .fixAvailable.isSemVerMajor then " (major version)" else "" end) end)
+                  + " |"' <<<"$report")"$'\n'
+            fi
+          done < <(git ls-files | grep -E '(^|/)package-lock\.json$')
+          if [ -n "$failed" ]; then
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            {
+              echo "**Blocked.** Fix these, commit the lockfile, and push; the gate runs again."
+              echo ""
+              echo "| Lockfile | Package | Severity | Dependency | Fix |"
+              echo "|---|---|---|---|---|"
+              printf '%s' "$fixes"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+      # What the pull request adds or changes, compared with main: npm packages and the actions
+      # named in workflow files. Reads GitHub's dependency graph with the run's own token.
+      - name: Review dependencies the pull request changes
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+          fail-on-scopes: runtime, development, unknown
+          license-check: false
+          comment-summary-in-pr: on-failure
+      # The Socket GitHub app applies the dashboard's security policy to commits in a pull request
+      # that change a manifest or lockfile, and reports as a check on the commit. Wait for any that
+      # are running and fail if one failed. Finding none is reported and allowed.
+      - name: Read the Socket app's checks on this commit
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ inputs.ref || github.event.pull_request.head.sha || github.sha }}
+        run: |
+          for _ in $(seq 1 30); do
+            runs=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs" --paginate \
+              --jq '[.check_runs[] | select(.app.slug | test("socket"; "i")) | {name, status, conclusion}]' | jq -sc add)
+            if [ "$(jq '[.[] | select(.status != "completed")] | length' <<<"$runs")" = "0" ]; then break; fi
+            sleep 10
+          done
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$(jq length <<<"$runs")" = "0" ]; then
+            echo "::notice::The Socket app has no check on this commit."
+            echo "Socket app: no check on this commit." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          jq -r '.[] | "- \(.name): \(.conclusion // .status)"' <<<"$runs" >> "$GITHUB_STEP_SUMMARY"
+          bad=$(jq -r '[.[] | select((.conclusion // "pending") | IN("success", "neutral", "skipped") | not) | .name] | join(", ")' <<<"$runs")
+          if [ -n "$bad" ]; then
+            echo "::error::Socket app checks did not pass: $bad"
+            exit 1
+          fi

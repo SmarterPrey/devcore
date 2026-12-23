@@ -78,44 +78,39 @@ One further tie is in a workflow, not a unit: `deploy-agents.yml` contains a ste
 
 ## Workflows
 
-Today each of the six CDK workflows repeats the same steps: check out, set up Node, assume the role, `npm ci`, check, deploy with the stage. That repetition is what someone adopting a unit would have to reconstruct.
+The six CDK workflows repeated the same steps: check out, set up Node, assume the role, install, check, deploy with the stage. That repetition is what someone adopting a unit would have to reconstruct. Two files replace them (built ahead of the restructure, under issue #16).
 
-### One reusable workflow
+### `deploy.yml`
 
-A new `.github/workflows/cdk-deploy.yml`, triggered by `workflow_call`, holds those steps. Inputs:
+The only workflow with deploy triggers. It runs on every push to `main` and `dev`, and by hand for one unit or all of them. Four jobs:
 
-| Input | Purpose |
+| Job | What it does |
 |---|---|
-| `working-directory` | The unit to deploy |
-| `role-secret` | Name of the secret holding the deploy role ARN |
-| `cdk-args` | Extra context arguments |
-| `container-platform` | Set to `arm64` to add QEMU, Buildx, and the public ECR login that AgentCore images need |
-| `pre-deploy` | Optional script in the unit, run before deploy; lines it prints are appended to the CDK arguments |
-| `post-deploy` | Optional script in the unit, run after deploy |
+| `discover` | Finds every directory with a `deploy.json` and selects those the push changed |
+| `assess` | Checks dependencies for the whole repository, with no AWS access; nothing deploys unless it passes |
+| `tier1` | Deploys the selected units that other units read outputs from |
+| `tier2` | Deploys the rest, after tier 1 succeeds |
 
-It derives the GitHub environment and stage from the branch, as the workflows do now.
+A change to the two workflow files alone selects no unit.
 
-### Per-unit workflows become callers
+### `pipeline.yml`
 
-The existing workflow files keep their names and triggers and shrink to a `paths` filter and one `uses: ./.github/workflows/cdk-deploy.yml` job.
+A reusable workflow (`workflow_call`) that deploys one unit. It derives the GitHub environment and stage from the branch, signs in to AWS by OIDC, installs through Socket Firewall, runs the unit's `build`, `check`, and `validate` scripts where they exist, then its `deploy` script. It contains no step that belongs to one unit.
 
-| Workflow | `paths` filter | Unit |
-|---|---|---|
-| `deploy-registries.yml` | `infra/registries/**` | `infra/registries` (two jobs, one per workspace) |
-| `deploy-skills.yml` | `skills/**`, `infra/skills-publisher/**` | `infra/skills-publisher` |
-| `deploy-agents.yml` | `mcp-servers/**`, `agents/**` | each changed unit, see below |
-| `deploy-quick-enterprise-config.yml` | `infra/quick-enterprise-config/**` | `infra/quick-enterprise-config` |
-| `publish-kiro-enterprise-config.yml` | `infra/kiro-enterprise-config/**`, `infra/registries/shared/remote-mcp-servers.json` | `infra/kiro-enterprise-config` |
-| `deploy-kiro-usage-logging.yml` | `infra/kiro-usage-logging/**` | `infra/kiro-usage-logging` |
-| `sync-devops-content.yml` | `garden/**` | not a CDK deploy; only its path changes |
+### What a unit provides
 
-`deploy-agents.yml` keeps its discovery job, changed to glob `mcp-servers/*/cdk.json` and `agents/*/cdk.json` and to put the unit's path (`mcp-servers/github`) in the matrix. The manual `agent` input takes that path, or `all`.
+| In the unit | Purpose |
+|---|---|
+| `deploy.json` | `roleVariable` (name of the variable holding the deploy role ARN), `tier`, `arm64` (adds QEMU, Buildx, and the public ECR login that AgentCore images need), `watch` (paths outside the unit that also trigger it) |
+| `package.json` scripts | `deploy` is required; `build`, `check`, `validate` are optional |
+| `scripts/pre-deploy.sh` | Optional. What it prints is appended to the CDK arguments |
+| `scripts/post-deploy.sh` | Optional. Runs after the deploy; what it prints goes to the run summary |
 
-Steps specific to one unit move into that unit as scripts: the Cognito lookup becomes `mcp-servers/devops-content/scripts/pre-deploy.sh`, and the allow-list upload and CDN invalidation become `infra/kiro-enterprise-config/scripts/post-deploy.sh`.
+The restructure moves these files with their unit and changes nothing else about them. `sync-devops-content.yml` is not a CDK deploy and stays a separate workflow.
 
 ### What an adopter does
 
-Copy the unit's directory, then either copy `cdk-deploy.yml` or call it from this repository by reference. Each unit's README ends with the caller workflow to paste, about fifteen lines.
+Copy the unit's directory, then either copy `pipeline.yml` or call it from this repository by reference, passing the unit's path and role variable. Each unit's README ends with the caller job to paste, about ten lines.
 
 ## Identifying values
 
@@ -173,6 +168,26 @@ Pull requests from forks do not receive secrets, so they get the generic pattern
 - **Future commit metadata.** Author and co-author lines come from the committer's git configuration, not from the tree.
 - **Past workflow logs.** Runs from before role ARNs became secrets may show the account number until the logs expire or are deleted.
 
+## Credentials (R10)
+
+No part of the project holds a token or key. How each connection authenticates today:
+
+| Connection | Method |
+|---|---|
+| Workflows to AWS | OIDC: a short-lived role session, one role per environment |
+| Workflows to GitHub | The run's own `GITHUB_TOKEN`, issued by GitHub for that run |
+| Socket policy checks on pull requests | Socket's GitHub App |
+| Socket malware blocking at install | Socket Firewall Free, which needs no account |
+| Code scanning | CodeQL, GitHub-native |
+| People to the Kiro registry | Cognito sign-in (authorization code with PKCE, public client, no client secret) |
+
+Ruled out by R10.4, with the keyless route taken instead:
+
+- **Socket CLI (`socket ci`)** needs an API token. The assessment job uses the firewall and reads the GitHub App's checks instead.
+- **Snyk** has no OIDC or GitHub App route for CI scans. Image and infrastructure scanning use AWS-native services reached through the OIDC role.
+
+The identifier check (R9.7) also rejects credential patterns, which covers R10.1 for committed files. Secret stores in GitHub and AWS are reviewed by hand when a unit is added: they should hold nothing but identifiers.
+
 ## Unit README
 
 Every unit README uses the same sections in the same order, so the catalog on the site can be generated from them later. A section with nothing to say is left out (see 0003):
@@ -182,7 +197,7 @@ Every unit README uses the same sections in the same order, so the catalog on th
 3. Inputs: context keys, environment variables, script arguments
 4. Commands: install, build, synth, deploy, run locally
 5. Deploy-role permissions beyond the CDK bootstrap roles, and the parameters and secrets the unit expects to exist
-6. Use it in your own repository: the caller workflow
+6. Use it in your own repository: the caller job
 
 Seven of the nine units have no README today. Each `package.json` gains `"license": "MIT"`.
 
@@ -217,11 +232,11 @@ This spec documents the convention. It verifies itself by build, synth, `cdk dif
 ## Rollout
 
 1. Work on a branch from `dev`.
-2. Commit 1: moves and deletions only. Commit 2: configuration-driven paths, existing workflows repointed, README, scaffolding. Commit 3: reusable workflow, callers, unit scripts and READMEs. Commit 4: identifying values removed and the check added.
+2. Commit 1: moves and deletions only. Commit 2: configuration-driven paths, existing workflows repointed, README, scaffolding. Commit 3: unit READMEs and the remaining reuse work (the single workflow and unit scripts already exist, from issue #16). Commit 4: identifying values removed and the check added.
 3. Verify locally (see tasks) before pushing.
 4. Merge commits 1 and 2 to `dev` first. Every workflow's filter matches, so all seven run at once. The skills publisher imports registry exports that already exist in dev, so ordering does not matter for this run.
 5. Confirm each run succeeded and changed nothing beyond the one expected image.
-6. Merge commit 3 to `dev` and confirm the callers deploy the same way.
+6. Merge commit 3 to `dev` and confirm every unit deploys the same way.
 7. Create the secrets and parameters, then merge commit 4 to `dev`; an admin redeploys `GithubOidcStack`.
 8. Merge to `main` only after the open question about production is answered.
 
@@ -230,7 +245,7 @@ Splitting step 4 from step 6 means a failure points at either the move or the wo
 ## Risks
 
 - **All seven workflows run together.** Expected and harmless if the diffs are empty; the local `cdk diff` is the guard.
-- **Environment secrets in a called workflow.** The deploy role ARNs become environment-level secrets. The reusable workflow sets the environment on its own job and reads the secret by name; confirm on `dev` that this resolves before converting all six callers.
+- **Environment secrets in a called workflow.** The deploy role ARNs become environment-level secrets. The reusable workflow sets the environment on its own job and reads the value by name; confirm on `dev` that a secret resolves the way the variable does today. A role ARN is an identifier, not a credential, so holding it as a secret is within R10.
 - **Account number in logs.** CDK prints stack ARNs during deploy. GitHub masks a secret's exact value, not the account number inside it, so also enable the credentials action's account-masking option and read one deploy log on `dev` to confirm nothing shows.
 - **The name list is a secret that names things.** Anyone who can read repository secrets can read it; that is the same audience that already knows the names.
 - **In-flight branches conflict.** Three open branches (a dependency bump, a security review, and one opened by Dependabot) touch old paths. Merge or rebase them first; close the Dependabot pull request and let it reopen against the new path.

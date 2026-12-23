@@ -1,0 +1,153 @@
+name: Deploy
+
+# The one deploy workflow. A unit is any directory holding a deploy.json.
+#
+#   dev stage    every push to main deploys the units it changed (dev- prefixed names).
+#   production   a release tag (v*) on a commit in main, with a change request ID, deploys the
+#                units changed since the previous release tag. Nothing else reaches production.
+#
+# To release: git tag -a v1.4.0 -m "Change-Request-ID: 123456" && git push origin v1.4.0
+# or run this workflow by hand with stage=production, the tag, and the change request ID.
+# A manual run with stage=dev deploys the branch it is run from to the dev stage.
+#
+#   discover   where this run deploys, and which units
+#   assess     dependency gate for the whole repository: malware, and high or critical
+#              vulnerabilities; nothing deploys unless it passes
+#   tier1      units that others read outputs from
+#   tier2      everything else, after tier 1 succeeds
+#
+# Editing this file or pipeline.yml alone deploys nothing.
+# No stored credentials: AWS access is by OIDC, and the dependency gate (assess.yml) is keyless.
+# Nothing here reads a secret.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: Where to deploy
+        type: choice
+        options: [dev, production]
+        default: dev
+      unit:
+        description: Unit directory to deploy (for example kiro-usage-logging), or "all"
+        default: all
+      tag:
+        description: Production only. The release tag to deploy
+      change-request:
+        description: Production only. The six-digit change request ID
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read # the release check reads which issues each merged pull request links
+      issues: read
+    outputs:
+      environment: ${{ steps.plan.outputs.environment }}
+      ref: ${{ steps.plan.outputs.ref }}
+      change-request: ${{ steps.plan.outputs.change_request }}
+      tier1: ${{ steps.units.outputs.tier1 }}
+      tier2: ${{ steps.units.outputs.tier2 }}
+      any: ${{ steps.units.outputs.any }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      # Inputs reach the scripts as environment variables, never as text inside a command.
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          IN_STAGE: ${{ inputs.stage }}
+          IN_TAG: ${{ inputs.tag }}
+          IN_CR: ${{ inputs.change-request }}
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/plan-release.sh | tee -a "$GITHUB_OUTPUT"
+      - id: units
+        env:
+          EVENT: ${{ github.event_name }}
+          # dev stage: what the push changed. production: what changed since the previous release.
+          BEFORE: ${{ steps.plan.outputs.environment == 'production' && steps.plan.outputs.previous || github.event.before }}
+          AFTER: ${{ steps.plan.outputs.ref }}
+          UNIT: ${{ inputs.unit }}
+          TARGET: ${{ steps.plan.outputs.environment }}
+          TAG: ${{ steps.plan.outputs.tag }}
+          CHANGE_REQUEST: ${{ steps.plan.outputs.change_request }}
+        run: |
+          git checkout --quiet "$AFTER"
+          result=$(.github/scripts/discover-units.sh)
+          {
+            echo "tier1=$(jq -c .tier1 <<<"$result")"
+            echo "tier2=$(jq -c .tier2 <<<"$result")"
+            echo "any=$(jq -r .any <<<"$result")"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "### Deploy to $TARGET"
+            if [ "$TARGET" = "production" ]; then
+              echo "Release \`$TAG\`, change request \`$CHANGE_REQUEST\`."
+              echo "::notice::Production release $TAG under change request $CHANGE_REQUEST" >&2
+            fi
+            echo ""
+            jq -r '(.tier1[] | "- tier 1: `\(.path)`"), (.tier2[] | "- tier 2: `\(.path)`")' <<<"$result"
+            if [ "$(jq -r .any <<<"$result")" = "false" ]; then echo "None: no unit changed."; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # The dependency gate, shared with pull requests: see assess.yml. It has no environment and no
+  # id-token permission, so it cannot reach AWS.
+  assess:
+    needs: discover
+    if: needs.discover.outputs.any == 'true'
+    permissions:
+      contents: read
+      checks: read
+      pull-requests: write
+    uses: ./.github/workflows/assess.yml
+    with:
+      ref: ${{ needs.discover.outputs.ref }}
+
+  tier1:
+    needs: [discover, assess]
+    if: needs.discover.outputs.tier1 != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        unit: ${{ fromJSON(needs.discover.outputs.tier1) }}
+    permissions:
+      id-token: write
+      contents: read
+    uses: ./.github/workflows/pipeline.yml
+    with:
+      unit: ${{ matrix.unit.path }}
+      role-variable: ${{ matrix.unit.roleVariable }}
+      arm64: ${{ matrix.unit.arm64 }}
+      environment: ${{ needs.discover.outputs.environment }}
+      ref: ${{ needs.discover.outputs.ref }}
+      change-request: ${{ needs.discover.outputs.change-request }}
+
+  tier2:
+    needs: [discover, assess, tier1]
+    # Runs when tier 1 passed or had nothing to do; never when the assessment or tier 1 failed.
+    if: >-
+      always() && needs.assess.result == 'success'
+      && (needs.tier1.result == 'success' || needs.tier1.result == 'skipped')
+      && needs.discover.outputs.tier2 != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        unit: ${{ fromJSON(needs.discover.outputs.tier2) }}
+    permissions:
+      id-token: write
+      contents: read
+    uses: ./.github/workflows/pipeline.yml
+    with:
+      unit: ${{ matrix.unit.path }}
+      role-variable: ${{ matrix.unit.roleVariable }}
+      arm64: ${{ matrix.unit.arm64 }}
+      environment: ${{ needs.discover.outputs.environment }}
+      ref: ${{ needs.discover.outputs.ref }}
+      change-request: ${{ needs.discover.outputs.change-request }}

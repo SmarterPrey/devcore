@@ -5,7 +5,7 @@
   "scripts": {
     "build": "tsc --noEmit",
     "synth": "cdk synth",
-    "deploy": "cdk deploy"
+    "deploy": "cdk deploy --require-approval never"
   },
   "dependencies": {
     "aws-cdk-lib": "^2.274.0",

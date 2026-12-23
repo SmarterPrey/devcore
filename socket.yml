@@ -1,5 +1,8 @@
 # Settings for the Socket GitHub app, which reviews dependency changes on pull requests.
-# Alert policy (what blocks, what warns) is set in the Socket dashboard, not here.
+#
+# Two settings live in the Socket dashboard, not in this file:
+#   - Security policy: Comprehensive.
+#   - Automatic pull requests from Socket: off for now.
 version: 2
 
 # Comment on a pull request only when it changes what gets installed.

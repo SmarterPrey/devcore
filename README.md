@@ -144,7 +144,7 @@ Create two GitHub environments, `production` and `dev`, and set `AWS_REGION` and
 
 Open a pull request against `main`. A change that spans directories lands as one commit.
 
-Dependencies are checked twice by Socket. Its GitHub app comments on any pull request that changes a `package.json` or `package-lock.json`, and every workflow installs through Socket Firewall (`sfw npm ci`), which stops the run if a package is confirmed malware.
+Dependencies are checked twice by Socket. Its GitHub app comments on any pull request that changes a `package.json` or `package-lock.json`, and every workflow installs through Socket Firewall (`sfw npm ci`), which stops the run if a package is confirmed malware. The app applies Socket's Comprehensive security policy, set in the Socket dashboard. Socket does not open pull requests on its own yet.
 
 ## Ownership and review
 

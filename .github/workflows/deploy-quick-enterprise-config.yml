@@ -32,7 +32,8 @@ jobs:
       - uses: actions/checkout@v5
       # Socket Firewall blocks packages confirmed as malware at install time. It works by filtering
       # registry downloads, so the npm cache is off: a cached package would never be checked.
-      - uses: socketdev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
+      # The action follows the v1 tag on purpose, so the newest release is always used.
+      - uses: socketdev/action@v1
         with:
           mode: firewall
           shims: 'false'

@@ -22,6 +22,8 @@ Only a closing keyword, or the Development box on the issue, counts as a link. `
 
 Sprints are an iteration field named `Sprint` on the project: two weeks each, the first starting 2026-12-23.
 
+- Each sprint is named `Sprint MM-DD-YY` after its start date, for example `Sprint 12-23-26`. The date in the name makes sprints sort and read the same way in every view.
+
 - Put an issue in a sprint by setting its `Sprint` value.
 - A view filtered on `sprint:@current` always shows the sprint in progress; `@next` shows the one being planned.
 - When a sprint ends, move unfinished issues to the next one by hand.

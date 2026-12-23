@@ -111,6 +111,15 @@ The choices that shape Trellis, each with what was weighed in making it. They ar
 - Iterations repeat on a fixed cadence and "current sprint" views roll forward by themselves. Milestones are created and re-filtered by hand.
 - Sprint data lives on the project, where a workflow cannot read it, so nothing that must be enforced is stored there.
 
+### Consistent names for sprints and branches
+
+**Decision.** A sprint is named `Sprint MM-DD-YY` after its start date. A branch is named `<github-handle>/<short-description>`.
+
+**Considerations.**
+- A date in the sprint name says when it runs without opening it; a counter such as "Sprint 7" does not.
+- A handle prefix shows who owns a branch and matches how automation already names its branches.
+- New sprints are created with a default name and have to be renamed to the format.
+
 ### A change request is a label on the issue
 
 **Decision.** The change request that approves an issue is recorded as a label, `cr:<six digits>`.

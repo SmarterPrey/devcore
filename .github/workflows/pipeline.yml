@@ -22,6 +22,18 @@ on:
         description: The unit builds an arm64 container image
         type: boolean
         default: false
+      environment:
+        description: GitHub environment to deploy to (dev or production); it also selects the stage
+        required: true
+        type: string
+      ref:
+        description: Commit to deploy
+        required: true
+        type: string
+      change-request:
+        description: Change request ID for a production deploy
+        type: string
+        default: ''
 
 permissions:
   id-token: write
@@ -29,21 +41,24 @@ permissions:
 
 jobs:
   deploy:
-    name: ${{ inputs.unit }}
+    name: ${{ inputs.unit }} (${{ inputs.environment }})
     runs-on: ubuntu-latest
-    environment: ${{ github.ref_name == 'dev' && 'dev' || 'production' }}
-    # One deploy of a unit per branch at a time; a newer push waits instead of cancelling.
+    environment: ${{ inputs.environment }}
+    # One deploy of a unit per environment at a time; a newer run waits instead of cancelling.
     concurrency:
-      group: deploy-${{ inputs.unit }}-${{ github.ref_name }}
+      group: deploy-${{ inputs.unit }}-${{ inputs.environment }}
       cancel-in-progress: false
     env:
-      STAGE: ${{ github.ref_name == 'dev' && 'dev' || 'prod' }}
-      STACK_PREFIX: ${{ github.ref_name == 'dev' && 'dev-' || '' }}
+      STAGE: ${{ inputs.environment == 'dev' && 'dev' || 'prod' }}
+      STACK_PREFIX: ${{ inputs.environment == 'dev' && 'dev-' || '' }}
+      CHANGE_REQUEST: ${{ inputs.change-request }}
     defaults:
       run:
         working-directory: ${{ inputs.unit }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
       # Socket Firewall blocks packages confirmed as malware at install time. It works by filtering
       # registry downloads, so the npm cache is off: a cached package would never be checked.
       # Not pinned on purpose: the action follows its main branch and downloads the newest firewall.
@@ -86,3 +101,4 @@ jobs:
       - name: After deploy
         run: |
           if [ -x scripts/post-deploy.sh ]; then scripts/post-deploy.sh >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ -n "$CHANGE_REQUEST" ]; then echo "Deployed under change request \`$CHANGE_REQUEST\`." >> "$GITHUB_STEP_SUMMARY"; fi

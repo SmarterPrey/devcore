@@ -1,0 +1,37 @@
+name: Linked issue
+
+# Every pull request into main must link at least one issue, so each change traces to the issue
+# that asked for it and, through the issue, to its change request. A release is refused later if a
+# merged pull request has none (see .github/scripts/release-issues.sh).
+#
+# Link an issue with a closing keyword in the pull request description ("Closes #12"), which runs
+# this check again when you save, or with the Development box, after which re-run the check by hand.
+# "Refs #12" alone is a mention, not a link.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+
+jobs:
+  linked-issue:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          # shellcheck disable=SC2016  # GraphQL variables, not shell
+          issues=$(gh api graphql -F number="$NUMBER" -f owner="${GITHUB_REPOSITORY%/*}" -f name="${GITHUB_REPOSITORY#*/}" \
+            -f query='query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){
+              pullRequest(number:$number){closingIssuesReferences(first:20){nodes{number title}}}}}' \
+            --jq '.data.repository.pullRequest.closingIssuesReferences.nodes[] | "- #\(.number) \(.title)"')
+          if [ -z "$issues" ]; then
+            echo "::error::This pull request links no issue. Add \"Closes #<number>\" to its description."
+            exit 1
+          fi
+          { echo "### Linked issues"; echo "$issues"; } >> "$GITHUB_STEP_SUMMARY"

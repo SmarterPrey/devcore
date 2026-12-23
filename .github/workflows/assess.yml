@@ -4,7 +4,8 @@ name: Assess
 #
 #   on a pull request into main   as the "assess" status on the pull request. If it fails, fix the
 #                                 dependency in the same pull request; each push runs it again.
-#   called by deploy.yml          before any unit deploys. If it fails, nothing deploys.
+#   called by deploy.yml          before any unit deploys, to the dev stage or to production.
+#                                 If it fails, nothing deploys.
 #
 # It fails on: a package confirmed as malware (Socket Firewall), a known vulnerability of high or
 # critical severity in any lockfile (npm audit) or introduced by a pull request, including in the
@@ -15,6 +16,11 @@ on:
   pull_request:
     branches: [main]
   workflow_call:
+    inputs:
+      ref:
+        description: Commit to assess; defaults to the one that started the run
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -28,6 +34,8 @@ jobs:
       pull-requests: write # dependency review comments on the pull request when it fails
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
       # Not pinned on purpose: the action follows its main branch and downloads the newest firewall.
       - uses: socketdev/action@main
         with:
@@ -115,7 +123,7 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          SHA: ${{ inputs.ref || github.event.pull_request.head.sha || github.sha }}
         run: |
           for _ in $(seq 1 30); do
             runs=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs" --paginate \

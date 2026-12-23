@@ -43,7 +43,7 @@ npm run synth
 
 ## Deployment
 
-One workflow, `deploy.yml`, deploys every CDK part. A part is any directory with a `deploy.json`. A push to `main` or `dev` deploys the parts it changed, in this order:
+One workflow, `deploy.yml`, deploys every CDK part. A part is any directory with a `deploy.json`. Each run goes through these steps in order:
 
 1. **discover** lists the changed parts.
 2. **assess** is the dependency gate (`assess.yml`). It installs every lockfile through Socket Firewall, fails on any known vulnerability of high or critical severity (`npm audit`), and reads the Socket app's checks on the commit. It has no AWS access, and nothing deploys unless it passes.
@@ -62,13 +62,27 @@ Each part is deployed by the same reusable workflow, `pipeline.yml`, which has n
 
 The same gate runs on every pull request into `main` as the `assess` status, where it also reviews the packages and actions the pull request changes (GitHub dependency review). When it fails, fix the dependency in the same pull request; each push runs it again.
 
-To deploy by hand, run `deploy.yml` with a part's directory, or `all`. A second workflow, `sync-devops-content.yml`, copies `DevOps-Team-Content/**` Markdown to the devops-content S3 bucket (`CONTENT_SYNC_ROLE_ARN`).
+A second workflow, `sync-devops-content.yml`, copies `DevOps-Team-Content/**` Markdown to the devops-content S3 bucket (`CONTENT_SYNC_ROLE_ARN`).
 
 Nothing here uses a stored token or key: AWS access is by GitHub OIDC, and the Socket checks use its GitHub app and its keyless firewall.
 
-### Dev stage
+### Stages and releases
 
-Pushes to `main` deploy prod. Pushes to a `dev` branch run the same workflows against a dev stage in the same account (`-c stage=dev`). Dev stacks and exports are prefixed `dev-` (`dev-KiroAgentGatewayStack`, `dev-AgentRegistries-KiroRegistryArn`). Names that only allow letters, digits and underscores use `dev_` instead (`dev_kiro_agent_gateway`, `dev_devops_content_mcp`). Dev has its own content bucket, which the sync workflow fills from the `dev` branch. Deploy it in the same order as prod. Run `deploy.yml` manually from `dev` to deploy dev or from `main` to deploy prod; it refuses any other branch.
+There are two stages in the same account, and there is no long-lived `dev` branch.
+
+- **Dev stage:** every push to `main` deploys the parts it changed. To try a branch before merging, run `deploy.yml` by hand with `stage` set to `dev`.
+- **Production:** deploys only from a release tag that starts with `v`, on a commit that is in `main`, with a six-digit change request ID. It deploys the parts changed since the previous release tag.
+
+To release, put the change request ID in the tag message and push the tag:
+
+```
+git tag -a v1.4.0 -m "Change-Request-ID: 123456"
+git push origin v1.4.0
+```
+
+Or run `deploy.yml` by hand with `stage` set to `production`, the tag, and the ID. A run without a valid tag or ID stops before anything deploys. Each issue is covered by a change request through a label, `cr:<six digits>`, which only maintainers can set. A release is refused if any pull request merged since the previous release links no issue, or links an issue without the label for the release's change request; the `linked-issue` check on each pull request catches that before merge (use `Closes #<number>` in the description). The ID is shown in the run summary of every job it deploys. The content sync workflow follows the same rule.
+
+Dev stacks and exports are prefixed `dev-` (`dev-KiroAgentGatewayStack`, `dev-AgentRegistries-KiroRegistryArn`). Names that only allow letters, digits and underscores use `dev_` instead (`dev_kiro_agent_gateway`, `dev_devops_content_mcp`). Dev has its own content bucket. Deploy it in the same order as prod.
 
 ### Kiro registry sign-in (Cognito)
 
@@ -163,7 +177,7 @@ There is no CODEOWNERS file. Anyone with write access can change any directory, 
 
 ## Status
 
-- Production and the `dev` stage are both deployed in us-east-1: `github-oidc-setup`, both registries, the skills publisher, the devops-content agent, both enterprise configurations, and usage logging. The GitHub MCP server is deployed to `dev` only. The GitHub environments have no protection rules yet, so a merge to `main` deploys to production without a review step.
+- Production and the `dev` stage are both deployed in us-east-1: `github-oidc-setup`, both registries, the skills publisher, the devops-content agent, both enterprise configurations, and usage logging. The GitHub MCP server is deployed to `dev` only. A merge to `main` deploys the dev stage only; production needs a release tag and a change request ID. The GitHub environments have no protection rules yet, so that rule is enforced by the workflow, not by GitHub.
 - Kiro connects to the Kiro registry.
 - The `my-codereview` skill is published as a record in both registries, but Kiro can't connect to it yet.
 - The devops-content MCP server is deployed and registered, with JWT auth from the Kiro registry's Cognito pool, but it hasn't been tested from Kiro.

@@ -46,7 +46,7 @@ npm run synth
 One workflow, `deploy.yml`, deploys every CDK part. A part is any directory with a `deploy.json`. A push to `main` or `dev` deploys the parts it changed, in this order:
 
 1. **discover** lists the changed parts.
-2. **assess** installs every lockfile in the repository through Socket Firewall and reads the Socket app's checks on the commit. It has no AWS access, and nothing deploys unless it passes.
+2. **assess** is the dependency gate (`assess.yml`). It installs every lockfile through Socket Firewall, fails on any known vulnerability of high or critical severity (`npm audit`), and reads the Socket app's checks on the commit. It has no AWS access, and nothing deploys unless it passes.
 3. **tier 1** deploys the parts that others read outputs from; **tier 2** deploys the rest once tier 1 succeeds.
 
 Each part is deployed by the same reusable workflow, `pipeline.yml`, which has no step for a particular part. A part's `deploy.json` names its role variable and tier, and optional `scripts/pre-deploy.sh` and `scripts/post-deploy.sh` hold anything it needs around the deploy.
@@ -59,6 +59,8 @@ Each part is deployed by the same reusable workflow, `pipeline.yml`, which has n
 | `AgentsSkills/skills-publisher` | 2 | `SKILLS_DEPLOY_ROLE_ARN` | also deploys when `AgentsSkills/skills/` changes |
 | `quick-enterprise-configuration` | 2 | `QUICK_CONFIG_DEPLOY_ROLE_ARN` | |
 | `AgentsSkills/agents/*` | 2 | `AGENTS_DEPLOY_ROLE_ARN` | arm64 image build; reads the Kiro sign-in pool before deploying |
+
+The same gate runs on every pull request into `main` as the `assess` status, where it also reviews the packages and actions the pull request changes (GitHub dependency review). When it fails, fix the dependency in the same pull request; each push runs it again.
 
 To deploy by hand, run `deploy.yml` with a part's directory, or `all`. A second workflow, `sync-devops-content.yml`, copies `DevOps-Team-Content/**` Markdown to the devops-content S3 bucket (`CONTENT_SYNC_ROLE_ARN`).
 

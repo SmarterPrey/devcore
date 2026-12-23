@@ -175,9 +175,10 @@ Dependencies are checked twice by Socket. Its GitHub app comments on any pull re
 
 Work is planned in a GitHub Project and traced through issues.
 
-- **Sprints** are an iteration field named `Sprint` on the project: two weeks each, the first starting 2026-12-23. Later sprints follow the same cadence without being created by hand. Put an issue in a sprint by setting its `Sprint` value; a view filtered on `sprint:@current` always shows the sprint in progress, and `@next` the one being planned.
+- **Sprints** are an iteration field named `Sprint` on the project: two weeks each, the first starting 2026-12-23. Each sprint is named `Sprint MM-DD-YY` after its start date, for example `Sprint 12-23-26`. Later sprints follow the same cadence and are renamed to this format when they are created. Put an issue in a sprint by setting its `Sprint` value; a view filtered on `sprint:@current` always shows the sprint in progress, and `@next` the one being planned.
 - **At the end of a sprint**, move what is unfinished to the next one. Nothing moves by itself.
 - **Milestones are not used for sprints.** They are free for grouping what went into a release.
+- **Branches** are short-lived and start from `main`. Branches are named `<github-handle>/<short-description>`, in lower case with hyphens, for example `<handle>/naming-conventions`. The prefix is the handle of whoever owns the branch.
 - **Issues** are the unit of work. Every pull request into `main` links one with `Closes #<number>`, and the `linked-issue` check fails a pull request that links none.
 - **Change requests** cover issues. A maintainer labels the issue `cr:<six digits>`, and a production release is refused unless every issue behind it carries the label for the release's change request (see Stages and releases).
 

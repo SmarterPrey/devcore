@@ -11,11 +11,15 @@ There is one long-lived branch, `main`. All work happens on short-lived branches
 ## The flow
 
 1. Start from an issue. See [[Issues, sprints and change requests]].
-2. Create a branch from `main` and keep it small.
+2. Create a branch from `main`, named `<github-handle>/<short-description>`, and keep it small.
 3. Open a pull request with `Closes #<number>` in its description.
 4. Two checks must pass before it can merge: `linked-issue` and `assess` (the [[Dependency gate]]).
 5. Merge. The changed units deploy to the dev stage.
 6. Delete the branch.
+
+## Branch names
+
+Branches are named `<github-handle>/<short-description>`, in lower case with hyphens, for example `<handle>/naming-conventions`. The prefix is the handle of whoever owns the branch. The prefix shows who owns a branch at a glance and groups each person's branches together. Branches opened by automation follow the same shape, with the automation's name as the prefix.
 
 ## What protects `main`
 

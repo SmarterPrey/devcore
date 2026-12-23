@@ -150,7 +150,7 @@ There is no CODEOWNERS file. Anyone with write access can change any directory, 
 
 ## Status
 
-- The `dev` stage is deployed in us-east-1: `github-oidc-setup`, both registries, the skills publisher, the devops-content agent, and both enterprise configurations. Production is not deployed. The GitHub environments have no protection rules yet.
+- Production and the `dev` stage are both deployed in us-east-1: `github-oidc-setup`, both registries, the skills publisher, the devops-content agent, both enterprise configurations, and usage logging. The GitHub MCP server is deployed to `dev` only. The GitHub environments have no protection rules yet, so a merge to `main` deploys to production without a review step.
 - Kiro connects to the Kiro registry.
 - The `my-codereview` skill is published as a record in both registries, but Kiro can't connect to it yet.
 - The devops-content MCP server is deployed and registered, with JWT auth from the Kiro registry's Cognito pool, but it hasn't been tested from Kiro.

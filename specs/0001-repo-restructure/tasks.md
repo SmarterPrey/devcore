@@ -8,10 +8,10 @@ Requirement numbers refer to `requirements.md`.
 
 ## Before starting
 
-- [ ] 1. Answer open question 1 (what a push to `main` does today) from the Actions history.
+- [x] 1. Answer open question 1 (what a push to `main` does today): it deploys the dev stage only.
 - [ ] 2. Merge or rebase the two open working branches; close the open Dependabot pull request.
 - [ ] 3. Commit or discard the uncommitted change to the vault's Obsidian plugin settings.
-- [ ] 4. Create a branch from `dev`.
+- [ ] 4. Create a short-lived branch from `main` for each commit below; each gets its own pull request linked to this spec's issue.
 
 ## Commit 1: moves only (R1, R2)
 
@@ -40,7 +40,7 @@ Requirement numbers refer to `requirements.md`.
 - [ ] 21. `npm run dev` in `mcp-servers/devops-content` and list notes (R4.1).
 - [ ] 22. `cdk diff -c stage=dev` for every stack; only `dev-DevopsContentMcpStack` may differ, and only by its image (R3.3).
 - [ ] 23. Dry-run the sync command against the dev bucket (`--dryrun`); it should report nothing to upload or delete (R3.5).
-- [ ] 24. Merge to `dev` and watch all seven workflow runs finish.
+- [ ] 24. Merge the pull request and watch all seven units deploy to the dev stage.
 - [ ] 25. Open `garden/` as a vault in Obsidian and commit a note through the git plugin.
 
 ## Commit 3: reusable units (R8)
@@ -56,7 +56,7 @@ Requirement numbers refer to `requirements.md`.
 
 - [ ] 32. Copy-out check: copy each unit alone to a directory outside the repo, then `npm ci`, build, and `cdk synth` using only the inputs its README lists (R8.1).
 - [ ] 33. `cdk diff -c stage=dev` for every stack shows no changes (R3.3).
-- [ ] 34. Merge to `dev`; trigger each workflow manually and confirm it deploys as before.
+- [ ] 34. Merge the pull request; run the deploy workflow by hand for all units on the dev stage and confirm each deploys as before.
 
 ## Commit 4: no identifying values (R9)
 
@@ -75,10 +75,10 @@ Requirement numbers refer to `requirements.md`.
 
 - [ ] 44. The scan passes on the whole tree with the name list loaded, and fails when a test file containing an account number is added (R9.7).
 - [ ] 45. An admin writes the two parameters and deploys `GithubOidcStack`; the change set alters only how the trust policy value is supplied.
-- [ ] 46. Run one workflow on `dev` and read its log for the account number (R9.5).
+- [ ] 46. Read one dev-stage deploy log for the account number (R9.5).
 - [ ] 47. Delete the old role ARN variables from both GitHub environments.
 
 ## Finish
 
-- [ ] 48. Merge to `main` once task 1 says it is safe.
+- [ ] 48. Release to production with a tag and change request once the dev stage is confirmed.
 - [ ] 49. Mark this spec Done.

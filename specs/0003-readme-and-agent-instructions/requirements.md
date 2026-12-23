@@ -88,7 +88,7 @@ As the owner, I want every recommendation made while working here to be written 
 - R8.6 Issues follow the rule against identifying values, as every tracked file does.
 - R8.7 These rules are part of the agent instructions (R5), so they bind Claude Code and Copilot alike.
 - R8.8 Every pull request into `main` links at least one issue with a closing keyword. A check fails a pull request that links none, and a release is refused if a merged pull request has none.
-- R8.9 Sprints are tracked with an iteration field on a GitHub Project: two weeks each, each named `Sprint MM-DD-YY` after its start date. Milestones are not used for sprints. An issue's sprint is set on the project, and unfinished issues are moved to the next sprint by hand when one ends.
+- R8.9 Sprints are tracked with an iteration field on a GitHub Project: two weeks each, each named `Sprint MM-DD-YY` after its start date. Milestones are not used for sprints. An issue's sprint is set on the project, and when a sprint ends a script moves its unfinished issues to the next: unassigned ones at once, assigned ones only after the assignee gives a status update that is posted on the issue. Each moved issue gets a comment naming both sprints and a `carried-over` label.
 - R8.10 A change request covers one or more issues and is recorded on each as a label, `cr:<six digits>`, set by a maintainer. It is a label, not a project field, because a workflow can read a label with the run's own token and cannot read a project (spec 0001, R10).
 - R8.11 A branch is named `<github-handle>/<short-description>`, in lower case with hyphens. The prefix is the handle of the person or automation that owns the branch.
 

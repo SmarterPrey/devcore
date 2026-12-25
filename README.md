@@ -163,7 +163,7 @@ Protect the `production` environment (Settings > Environments): allow release ta
 
 ### Setup
 
-Create two GitHub environments, `production` and `dev`, and set `AWS_REGION` and the seven role variables in each (see above). The workflow picks the environment from the branch, so the variable names are the same in both. First-time order: registries, then the devops-content agent, then the content sync, then registries again (to add the devops-content record) and skills. The skills publisher imports the registry ARNs, and the registries read the agent's endpoint from its stack output.
+Create two GitHub environments, `production` and `dev`, and set `AWS_REGION` and the seven role variables in each (see above). Pushes to `main` select `dev`, release-tag refs select `production`, and manual runs from branches use `stage`; both environments use the same variable names. First-time order: registries, then the devops-content agent, then the content sync, then registries again (to add the devops-content record) and skills. The skills publisher imports the registry ARNs, and the registries read the agent's endpoint from its stack output.
 
 ## Working in this repo
 

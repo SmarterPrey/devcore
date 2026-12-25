@@ -159,7 +159,7 @@ done
 
 Write `${A}` with braces: in zsh, `$A:role` is read as a history modifier and corrupts the ARN.
 
-Protect the `production` environment (Settings > Environments): limit deployment branches to `main` and, if you want, require a reviewer. `dev` can be limited to the `dev` branch. Each GitHub environment name must match the role trust exactly.
+Protect the `production` environment (Settings > Environments): allow release tags and, if you want, require a reviewer. For `dev`, allow `main` and branches used for manual testing. Each GitHub environment name must match the role trust exactly.
 
 ### Setup
 

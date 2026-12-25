@@ -21,4 +21,4 @@ node dist/server.js --stdio                   # stdio, for local clients
 npm run synth                                 # DevopsContentMcpStack: bucket, image, AgentCore Runtime
 ```
 
-`VAULT_DIR` points at a local vault. When `VAULT_BUCKET` (and optionally `VAULT_PREFIX`) is set, as it is on the deployed runtime, notes are read from S3 with a 60 second cache (`VAULT_CACHE_TTL_MS`). The runtime uses IAM (SigV4) auth, so callers need `bedrock-agentcore:InvokeAgentRuntime`.
+`VAULT_DIR` points at a local vault. When `VAULT_BUCKET` (and optionally `VAULT_PREFIX`) is set, as it is on the deployed runtime, notes are read from S3 with a 60 second cache (`VAULT_CACHE_TTL_MS`). `jwtDiscoveryUrl` and a nonempty `jwtAllowedClients` list select JWT bearer-token auth; without both, the runtime uses IAM (SigV4), requiring `bedrock-agentcore:InvokeAgentRuntime`.

@@ -74,7 +74,7 @@ The rule behind every row: a relative path to a sibling goes in a configuration 
 
 Paths that stay inside one unit need no change: the registries workspace (`packages/*`, `../../shared`), each server's `DockerImageAsset` directory, and every `cdk.json` app command.
 
-One further tie is in a workflow, not a unit: `deploy-agents.yml` contains a step that looks up a Cognito pool to build JWT arguments for the devops-content server. See Workflows.
+One further tie is in `AgentsSkills/agents/devops-content-mcp/scripts/pre-deploy.sh`: it looks up a Cognito pool to build JWT arguments for the devops-content server. See Workflows.
 
 ## Workflows
 

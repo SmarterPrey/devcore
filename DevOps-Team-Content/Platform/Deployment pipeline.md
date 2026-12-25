@@ -21,7 +21,7 @@ Adding a new part to the platform means adding a directory with a `deploy.json`.
 | discover | Decides the stage and lists the units that changed |
 | assess | The [[Dependency gate]]. Nothing deploys unless it passes |
 | tier 1 | Deploys units that other units read outputs from |
-| tier 2 | Deploys the rest, after tier 1 succeeds |
+| tier 2 | Deploys the rest, after tier 1 succeeds or has no selected units |
 
 Each unit is deployed by the same reusable workflow, which has no step that belongs to one unit.
 

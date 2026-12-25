@@ -95,7 +95,7 @@ A change to the two workflow files alone selects no unit.
 
 ### `pipeline.yml`
 
-A reusable workflow (`workflow_call`) that deploys one unit. It derives the GitHub environment and stage from the branch, signs in to AWS by OIDC, installs through Socket Firewall, runs the unit's `build`, `check`, and `validate` scripts where they exist, then its `deploy` script. It contains no step that belongs to one unit.
+A reusable workflow (`workflow_call`) that deploys one unit. It uses the caller's `environment` input to select the GitHub environment and stage, signs in to AWS by OIDC, installs through Socket Firewall, runs the unit's `build`, `check`, and `validate` scripts where they exist, then its `deploy` script. It contains no step that belongs to one unit.
 
 ### What a unit provides
 

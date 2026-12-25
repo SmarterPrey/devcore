@@ -121,7 +121,7 @@ Neither blocks calls to other registries at the network level. An SCP denying `a
 
 ### Usage logging
 
-`kiro-usage-logging` provisions the destination for Kiro's two enterprise usage-logging features and the bucket policy that lets Kiro write to it, nothing more. The bucket blocks public access, enforces TLS, is versioned, and expires objects after `retentionDays` (default 365; set `-c retentionDays=0` to keep forever). Its policy grants the `q.amazonaws.com` service principal `s3:PutObject`, scoped by `aws:SourceAccount` (this account) and an `aws:SourceArn` on the `codewhisperer` service ARN, so only this account's Kiro/Q Developer backend can write. Policy shape follows the [Amazon Q Developer prompt-logging docs](https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/q-admin-prompt-logging.html).
+`kiro-usage-logging` provisions the destination for Kiro's two enterprise usage-logging features and the bucket policy that lets Kiro write to it, nothing more. The bucket blocks public access, enforces TLS, is versioned, and expires objects after 365 days. Its policy grants the `q.amazonaws.com` service principal `s3:PutObject`, scoped by `aws:SourceAccount` (this account) and an `aws:SourceArn` on the `codewhisperer` service ARN, so only this account's Kiro/Q Developer backend can write. Policy shape follows the [Amazon Q Developer prompt-logging docs](https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/q-admin-prompt-logging.html).
 
 Two features, both delivering into this one bucket:
 

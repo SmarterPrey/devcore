@@ -29,7 +29,7 @@ Each unit is deployed by the same reusable workflow, which has no step that belo
 
 - **A merge to `main`** deploys the changed units to the dev stage.
 - **A release tag** deploys to production the units changed since the previous release. See [[Releasing to production]].
-- **A manual run** deploys any branch to the dev stage, for trying a change before it merges.
+- **A manual run** uses the selected stage: `dev` for branch testing, or `production` with a release tag and change request ID.
 
 ## Access
 

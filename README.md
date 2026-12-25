@@ -80,7 +80,7 @@ git tag -a v1.4.0 -m "Change-Request-ID: 123456"
 git push origin v1.4.0
 ```
 
-Or run `deploy.yml` by hand with `stage` set to `production`, the tag, and the ID. A run without a valid tag or ID stops before anything deploys. Each issue is covered by a change request through a label, `cr:<six digits>`, which only maintainers can set. A release is refused if any pull request merged since the previous release links no issue, or links an issue without the label for the release's change request; the `linked-issue` check on each pull request catches that before merge (use `Closes #<number>` in the description). The ID is shown in the run summary of every job it deploys. The content sync workflow follows the same rule.
+Or run `deploy.yml` by hand with `stage` set to `production`, the tag, and the ID. A run without a valid tag or ID stops before anything deploys. Each issue is covered by a change request through a label, `cr:<six digits>`, which only maintainers can set. A release is refused if any pull request merged since the previous release links no issue or links an issue without the release's change-request label. Before merge, `linked-issue` checks for an issue link; use `Closes #<number>` in the description. The ID is shown in the run summary of every job it deploys. The content sync workflow follows the same rule.
 
 Dev stacks and exports are prefixed `dev-` (`dev-KiroAgentGatewayStack`, `dev-AgentRegistries-KiroRegistryArn`). Names that only allow letters, digits and underscores use `dev_` instead (`dev_kiro_agent_gateway`, `dev_devops_content_mcp`). Dev has its own content bucket. Deploy it in the same order as prod.
 

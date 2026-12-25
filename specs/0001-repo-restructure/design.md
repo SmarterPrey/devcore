@@ -89,7 +89,7 @@ The only workflow with deploy triggers. It runs on every push to `main`, which d
 | `discover` | Finds every directory with a `deploy.json` and selects those the push changed |
 | `assess` | Checks dependencies for the whole repository, with no AWS access; nothing deploys unless it passes |
 | `tier1` | Deploys the selected units that other units read outputs from |
-| `tier2` | Deploys the rest, after tier 1 succeeds |
+| `tier2` | Deploys the rest, after tier 1 succeeds or has no selected units |
 
 A change to the two workflow files alone selects no unit.
 

@@ -47,7 +47,7 @@ One workflow, `deploy.yml`, deploys every CDK part. A part is any directory with
 
 1. **discover** lists the changed parts.
 2. **assess** is the dependency gate (`assess.yml`). It installs every lockfile through Socket Firewall, fails on any known vulnerability of high or critical severity (`npm audit`), and reads the Socket app's checks on the commit. It has no AWS access, and nothing deploys unless it passes.
-3. **tier 1** deploys the parts that others read outputs from; **tier 2** deploys the rest once tier 1 succeeds.
+3. **tier 1** deploys the parts that others read outputs from; **tier 2** deploys the rest once tier 1 succeeds or has no selected parts.
 
 Each part is deployed by the same reusable workflow, `pipeline.yml`, which has no step for a particular part. A part's `deploy.json` names its role variable and tier, and optional `scripts/pre-deploy.sh` and `scripts/post-deploy.sh` hold anything it needs around the deploy.
 

@@ -258,7 +258,7 @@ Splitting step 4 from step 6 means a failure points at either the move or the re
 
 1. **What does a push to `main` do today?** Answered: a push to `main` deploys the dev stage only. Production is deployed, and changes only on a release tag with a change request, so merging the restructure cannot reach production by accident.
 2. **Rename folders inside the vault?** `Product Catalog` to `research` and `Excalidraw` to `diagrams` would read better on a public site, but it changes bucket keys, the Excalidraw plugin's folder settings, and the example path in two tool descriptions (`mcp-servers/devops-content/src/server.ts` and `infra/registries/shared/remote-mcp-servers.ts`), which changes registry records. Proposed: defer to the garden spec.
-3. **Keep `agents/` with only a placeholder in it?** Proposed: yes, so the layout is complete and `deploy-agents.yml` already covers it.
+3. **Keep `agents/` with only a placeholder in it?** Proposed: yes, so the layout is complete.
 4. **A license file in every unit?** A copied unit leaves the root `LICENSE` behind. Proposed: the `license` field plus a license line in each README, not nine copies of the file.
 5. **Repository name.** Independent of this spec. A rename does not break the OIDC trust (the subject uses GitHub's immutable form), and after this spec the only thing to update is the repository-name parameter in Parameter Store.
 6. **Copyright holder in `LICENSE`.** A license needs a holder, and today it is an organization name. Options: keep it as the one accepted exception, or change it to a neutral form such as "the project contributors". This is a legal choice for the owner; the check's allow-list follows whichever is chosen.

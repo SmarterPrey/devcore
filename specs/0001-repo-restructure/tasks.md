@@ -26,7 +26,6 @@ Requirement numbers refer to `requirements.md`.
 - [ ] 10. `infra/skills-publisher`: read `skillsDir` from context and set it in `cdk.json` (R4.3, R8.2).
 - [ ] 11. `infra/kiro-enterprise-config`: make `validate.ts` take the server list path as an argument and pass it from the `validate` script (R4.2, R8.2).
 - [ ] 12. Update comments that name old paths.
-- [ ] 13. Update `paths`, working directories, and `cache-dependency-path` in the six CDK workflows, and the glob and matrix in `deploy-agents.yml` (R3.4).
 - [ ] 14. Update the sync workflow to sync `garden` (R3.5).
 - [ ] 15. Write `specs/README.md` and `specs/_template/` (R5).
 - [ ] 16. Write READMEs for `skills/`, `mcp-servers/`, `agents/`, `infra/`, `security/`, and `site/` (R1.5).

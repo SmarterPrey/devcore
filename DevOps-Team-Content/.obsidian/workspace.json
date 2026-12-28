@@ -25,16 +25,17 @@
             "id": "c2696bbcbd488b55",
             "type": "leaf",
             "state": {
-              "type": "excalidraw",
+              "type": "markdown",
               "state": {
-                "file": "Excalidraw/Drawing 2026-10-25 14.02.26.excalidraw.md"
+                "file": "Decisions/Decisions.md",
+                "mode": "source",
+                "source": false
               },
-              "icon": "excalidraw-icon",
-              "title": "Drawing 2026-10-25 14.02.26.excalidraw"
+              "icon": "lucide-file",
+              "title": "Decisions"
             }
           }
-        ],
-        "currentTab": 1
+        ]
       }
     ],
     "direction": "vertical"
@@ -211,10 +212,11 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "c2696bbcbd488b55",
+  "active": "eb70cf74296a4a04",
   "lastOpenFiles": [
-    "Welcome.md",
+    "Decisions/Decisions.md",
     "Excalidraw/Drawing 2026-10-25 14.02.26.excalidraw.md",
+    "Welcome.md",
     "Excalidraw"
   ]
 }

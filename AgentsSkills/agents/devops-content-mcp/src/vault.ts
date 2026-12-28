@@ -8,7 +8,7 @@ const VAULT_PREFIX = process.env.VAULT_PREFIX ?? '';
 const CACHE_TTL_MS = Number(process.env.VAULT_CACHE_TTL_MS ?? 60_000);
 
 export const VAULT_DIR = path.resolve(
-  process.env.VAULT_DIR ?? path.join(__dirname, '../../../../DevOps-Team-Content'),
+  process.env.VAULT_DIR ?? path.join(__dirname, '../../../../garden'),
 );
 export const VAULT_LOCATION = VAULT_BUCKET ? `s3://${VAULT_BUCKET}/${VAULT_PREFIX}` : VAULT_DIR;
 

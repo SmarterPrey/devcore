@@ -1,6 +1,6 @@
 name: Sync DevOps content
 
-# Mirrors DevOps-Team-Content to the S3 bucket the devops-content MCP server reads from.
+# Mirrors garden (the Trellis docs vault) to the S3 bucket the devops-content MCP server reads from.
 # The bucket belongs to [dev-]DevopsContentMcpStack, so deploy that agent first. Dev syncs to the dev bucket.
 # Follows the same rule as deploy.yml: a push to main syncs the dev stage's bucket; production is
 # synced by a release tag (v*) carrying a change request ID, or by hand with stage=production.
@@ -9,7 +9,7 @@ on:
     branches: [main]
     tags: ['v*']
     paths:
-      - DevOps-Team-Content/**
+      - garden/**
       - .github/workflows/sync-devops-content.yml
   workflow_dispatch:
     inputs:
@@ -81,6 +81,6 @@ jobs:
       # --delete removes notes deleted or renamed in the vault (the bucket is versioned).
       - name: Sync notes
         run: |
-          aws s3 sync DevOps-Team-Content "s3://$CONTENT_BUCKET/" --delete \
+          aws s3 sync garden "s3://$CONTENT_BUCKET/" --delete \
             --exclude "*" --include "*.md" --exclude ".*" --exclude "*/.*"
           if [ -n "$CHANGE_REQUEST" ]; then echo "Synced under change request \`$CHANGE_REQUEST\`." >> "$GITHUB_STEP_SUMMARY"; fi

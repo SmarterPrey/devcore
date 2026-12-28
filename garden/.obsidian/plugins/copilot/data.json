@@ -31,6 +31,9 @@
   "defaultConversationTag": "copilot-conversation",
   "autosaveChat": true,
   "autoAttachActiveNote": true,
+  "noteSelectionToolbar": true,
+  "enableTabManagement": false,
+  "chatTabsOnboardingSeen": true,
   "defaultOpenArea": "view",
   "defaultSendShortcut": "enter",
   "customPromptsFolder": "copilot/copilot-custom-prompts",
@@ -327,6 +330,8 @@
   "enableMiyoSearchSkill": true,
   "miyoSearchAll": false,
   "miyoExtraSearchFolders": [],
+  "miyoSearchMaxResults": 20,
+  "miyoSearchMaxVariants": 2,
   "relevantNotesLiveUpdate": true,
   "miyoServerUrl": "",
   "selfHostSearchProvider": "firecrawl",
@@ -350,10 +355,6 @@
   ],
   "reasoningEffort": "low",
   "verbosity": "medium",
-  "memoryFolderName": "copilot/memory",
-  "enableRecentConversations": true,
-  "maxRecentConversations": 30,
-  "enableSavedMemory": true,
   "quickCommandIncludeNoteContext": true,
   "autoAcceptEdits": false,
   "diffViewMode": "split",
@@ -363,13 +364,12 @@
   "convertedDocOutputFolder": "",
   "agentMode": {
     "byok": {},
-    "activeBackend": "opencode",
+    "activeBackend": "claude",
     "backends": {},
     "debugFullFrames": true,
     "offerFeedbackCards": true,
     "notificationSound": true,
     "notificationSoundId": "piano",
-    "welcomeDismissed": false,
     "skills": {
       "folder": "copilot/skills",
       "builtinPreferences": {
@@ -391,12 +391,6 @@
           ]
         },
         "json-canvas": {
-          "disabledAgents": [
-            "claude",
-            "codex"
-          ]
-        },
-        "obsidian-cli": {
           "disabledAgents": [
             "claude",
             "codex"
@@ -435,7 +429,8 @@
       "info": {
         "id": "opus",
         "displayName": "Opus 5.6",
-        "description": "For complex work and everyday tasks"
+        "description": "For complex work and everyday tasks",
+        "resolvedModelId": "claude-opus-5-6"
       },
       "configuredModelId": "e663f693-7b6c-4497-8efe-b70779becf30",
       "configuredAt": 1792955795379
@@ -445,7 +440,8 @@
       "info": {
         "id": "sonnet",
         "displayName": "Sonnet 5.6",
-        "description": "Most efficient for simpler tasks"
+        "description": "Most efficient for simpler tasks",
+        "resolvedModelId": "claude-sonnet-5-6"
       },
       "configuredModelId": "443a9b3f-5a79-47d6-9618-132f8a5f814d",
       "configuredAt": 1792955795379
@@ -455,7 +451,8 @@
       "info": {
         "id": "fable",
         "displayName": "Fable 5.2",
-        "description": "For your toughest challenges"
+        "description": "For your toughest challenges",
+        "resolvedModelId": "claude-fable-5-2"
       },
       "configuredModelId": "28dfff5b-78dc-4df4-a487-e632e4e28e88",
       "configuredAt": 1792955795379
@@ -465,7 +462,8 @@
       "info": {
         "id": "haiku",
         "displayName": "Haiku 5.5",
-        "description": "Fastest for quick answers"
+        "description": "Fastest for quick answers",
+        "resolvedModelId": "claude-haiku-5-5"
       },
       "configuredModelId": "382b65c2-2ad3-4fd5-8b04-09d1d5aadf09",
       "configuredAt": 1792955795379
@@ -498,7 +496,8 @@
           "cacheRead": 0.1,
           "cacheWrite": 1.25
         },
-        "description": "Fastest for quick answers"
+        "description": "Fastest for quick answers",
+        "resolvedModelId": "claude-haiku-4-5-20251001"
       },
       "configuredModelId": "e97faecc-ab85-4d48-ba0e-026e79089850",
       "configuredAt": 1792955795379
@@ -531,7 +530,8 @@
           "cacheRead": 0.2,
           "cacheWrite": 2.5
         },
-        "description": "Most efficient for simpler tasks"
+        "description": "Most efficient for simpler tasks",
+        "resolvedModelId": "claude-sonnet-5"
       },
       "configuredModelId": "4b3b685c-f918-4d73-8976-e7e295e841b6",
       "configuredAt": 1792955795380
@@ -564,7 +564,8 @@
           "cacheRead": 0.5,
           "cacheWrite": 6.25
         },
-        "description": "For complex work and everyday tasks"
+        "description": "For complex work and everyday tasks",
+        "resolvedModelId": "claude-opus-5"
       },
       "configuredModelId": "d45d07c2-c6a7-4edd-ac5d-6a7152c0f805",
       "configuredAt": 1792955795380
@@ -597,7 +598,8 @@
           "cacheRead": 1,
           "cacheWrite": 12.5
         },
-        "description": "For your toughest challenges"
+        "description": "For your toughest challenges",
+        "resolvedModelId": "claude-fable-5"
       },
       "configuredModelId": "dcd1df85-f67c-496d-bccf-d77b76cbd42c",
       "configuredAt": 1792955795380
@@ -630,7 +632,8 @@
           "cacheRead": 0.5,
           "cacheWrite": 6.25
         },
-        "description": "For complex work and everyday tasks"
+        "description": "For complex work and everyday tasks",
+        "resolvedModelId": "claude-opus-4-8"
       },
       "configuredModelId": "2df52c9d-711a-4ab3-a4ab-7f9bca0dfc81",
       "configuredAt": 1792955795380
@@ -663,7 +666,8 @@
           "cacheRead": 0.5,
           "cacheWrite": 6.25
         },
-        "description": "For complex work and everyday tasks"
+        "description": "For complex work and everyday tasks",
+        "resolvedModelId": "claude-opus-4-7"
       },
       "configuredModelId": "923ee13a-c744-42ff-a17c-6c7d6032fe9c",
       "configuredAt": 1792955795380
@@ -696,7 +700,8 @@
           "cacheRead": 0.5,
           "cacheWrite": 6.25
         },
-        "description": "For complex work and everyday tasks"
+        "description": "For complex work and everyday tasks",
+        "resolvedModelId": "claude-opus-4-6"
       },
       "configuredModelId": "089a9a43-a83b-4c04-a85c-3cbb37ab2411",
       "configuredAt": 1792955795380
@@ -729,7 +734,8 @@
           "cacheRead": 0.2,
           "cacheWrite": 5
         },
-        "description": "For complex work and everyday tasks"
+        "description": "For complex work and everyday tasks",
+        "resolvedModelId": "claude-opus-5-5"
       },
       "configuredModelId": "23715a2a-563b-4ef8-bed3-7f5d8c6d0feb",
       "configuredAt": 1798479206685
@@ -762,7 +768,8 @@
           "cacheRead": 0.1,
           "cacheWrite": 2.5
         },
-        "description": "Most efficient for simpler tasks"
+        "description": "Most efficient for simpler tasks",
+        "resolvedModelId": "claude-sonnet-5-5"
       },
       "configuredModelId": "258fe984-03ea-4a10-b51e-86b350be7460",
       "configuredAt": 1798479206685
@@ -795,7 +802,8 @@
           "cacheRead": 0.25,
           "cacheWrite": 12.5
         },
-        "description": "For your toughest challenges"
+        "description": "For your toughest challenges",
+        "resolvedModelId": "claude-fable-5-1"
       },
       "configuredModelId": "189c00c3-85c1-42de-b227-c4816b86b81d",
       "configuredAt": 1798479206685
@@ -804,7 +812,8 @@
       "providerId": "8172ad9e-0a65-4501-a0c8-599ffca19eea",
       "info": {
         "id": "claude-mythos-5-2",
-        "displayName": "Mythos 5.2"
+        "displayName": "Mythos 5.2",
+        "resolvedModelId": "claude-mythos-5-2"
       },
       "configuredModelId": "2c88f7a8-e4dc-42cc-ab87-38d0a76ef796",
       "configuredAt": 1798479206686
@@ -813,7 +822,8 @@
       "providerId": "8172ad9e-0a65-4501-a0c8-599ffca19eea",
       "info": {
         "id": "claude-mythos-5-1",
-        "displayName": "Mythos 5.1"
+        "displayName": "Mythos 5.1",
+        "resolvedModelId": "claude-mythos-5-1"
       },
       "configuredModelId": "42ffb759-0645-4e03-9f3c-9e93fc4928b4",
       "configuredAt": 1798479206686
@@ -983,7 +993,10 @@
       "deepseek-v4.1-flash"
     ]
   },
+  "copilotPlusModelChoices": {},
+  "connectors": [],
+  "customConnectors": [],
   "miyoConnectionMode": "local",
   "_keychainVaultId": "08037a21",
-  "settingsVersion": 16
+  "settingsVersion": 17
 }

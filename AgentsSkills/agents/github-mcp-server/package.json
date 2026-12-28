@@ -10,7 +10,7 @@
   "devDependencies": {
     "@types/node": "^22.0.0",
     "aws-cdk": "^2",
-    "aws-cdk-lib": "^2.275.0",
+    "aws-cdk-lib": "^2.280.0",
     "constructs": "^10.0.0",
     "ts-node": "^10.9.0",
     "typescript": "^5.6.0"

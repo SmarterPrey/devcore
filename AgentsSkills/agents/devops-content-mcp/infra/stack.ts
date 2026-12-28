@@ -13,7 +13,7 @@ import {
 import { Construct } from 'constructs';
 
 // Hosts the devops-content MCP server on AgentCore Runtime. It reads notes from a private bucket that
-// the sync-devops-content workflow keeps in step with DevOps-Team-Content.
+// the sync-devops-content workflow keeps in step with garden.
 export interface DevopsContentMcpStackProps extends StackProps {
   readonly runtimeNamePrefix?: string;
   // When set, callers authenticate with a JWT from this OIDC issuer (the Kiro registry's Cognito pool)

@@ -153,3 +153,7 @@ vite.config.ts.timestamp-*
 # remember about the people and work in this repository, which is per-user
 # state and could include identifying details, so it is never committed.
 .github/copilot-memories.jsonl
+
+# Obsidian rewrites this file whenever panes or tabs change. It is per-user layout
+# state and lists recently opened notes, so it is never committed.
+garden/.obsidian/workspace.json

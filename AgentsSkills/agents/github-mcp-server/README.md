@@ -19,7 +19,7 @@ No GitHub credential is stored in AWS. Each caller sends their own token and can
 
 ## Deploy
 
-The `deploy-agents` workflow deploys this directory: `dev` pushes create `dev-GithubMcpServerStack`, `main` pushes create `GithubMcpServerStack`. By hand, with Docker running:
+The `deploy.yml` workflow deploys this unit when selected: pushes to `main` deploy `dev-GithubMcpServerStack`; production releases deploy `GithubMcpServerStack` from a tag and change request ID. By hand, with Docker running:
 
 ```
 npm ci

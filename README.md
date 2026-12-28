@@ -47,7 +47,7 @@ One workflow, `deploy.yml`, deploys every CDK part. A part is any directory with
 
 1. **discover** lists the changed parts.
 2. **assess** is the dependency gate (`assess.yml`). It installs every lockfile through Socket Firewall, fails on any known vulnerability of high or critical severity (`npm audit`), and reads the Socket app's checks on the commit. It has no AWS access, and nothing deploys unless it passes.
-3. **tier 1** deploys the parts that others read outputs from; **tier 2** deploys the rest once tier 1 succeeds.
+3. **tier 1** deploys the parts that others read outputs from; **tier 2** deploys the rest once tier 1 succeeds or has no selected parts.
 
 Each part is deployed by the same reusable workflow, `pipeline.yml`, which has no step for a particular part. A part's `deploy.json` names its role variable and tier, and optional `scripts/pre-deploy.sh` and `scripts/post-deploy.sh` hold anything it needs around the deploy.
 
@@ -80,7 +80,7 @@ git tag -a v1.4.0 -m "Change-Request-ID: 123456"
 git push origin v1.4.0
 ```
 
-Or run `deploy.yml` by hand with `stage` set to `production`, the tag, and the ID. A run without a valid tag or ID stops before anything deploys. Each issue is covered by a change request through a label, `cr:<six digits>`, which only maintainers can set. A release is refused if any pull request merged since the previous release links no issue, or links an issue without the label for the release's change request; the `linked-issue` check on each pull request catches that before merge (use `Closes #<number>` in the description). The ID is shown in the run summary of every job it deploys. The content sync workflow follows the same rule.
+Or run `deploy.yml` by hand with `stage` set to `production`, the tag, and the ID. A run without a valid tag or ID stops before anything deploys. Each issue is covered by a change request through a label, `cr:<six digits>`, which only maintainers can set. A release is refused if any pull request merged since the previous release links no issue or links an issue without the release's change-request label. Before merge, `linked-issue` checks for an issue link; use `Closes #<number>` in the description. The ID is shown in the run summary of every job it deploys. The content sync workflow follows the same rule.
 
 Dev stacks and exports are prefixed `dev-` (`dev-KiroAgentGatewayStack`, `dev-AgentRegistries-KiroRegistryArn`). Names that only allow letters, digits and underscores use `dev_` instead (`dev_kiro_agent_gateway`, `dev_devops_content_mcp`). Dev has its own content bucket. Deploy it in the same order as prod.
 
@@ -121,7 +121,7 @@ Neither blocks calls to other registries at the network level. An SCP denying `a
 
 ### Usage logging
 
-`kiro-usage-logging` provisions the destination for Kiro's two enterprise usage-logging features and the bucket policy that lets Kiro write to it, nothing more. The bucket blocks public access, enforces TLS, is versioned, and expires objects after `retentionDays` (default 365; set `-c retentionDays=0` to keep forever). Its policy grants the `q.amazonaws.com` service principal `s3:PutObject`, scoped by `aws:SourceAccount` (this account) and an `aws:SourceArn` on the `codewhisperer` service ARN, so only this account's Kiro/Q Developer backend can write. Policy shape follows the [Amazon Q Developer prompt-logging docs](https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/q-admin-prompt-logging.html).
+`kiro-usage-logging` provisions the destination for Kiro's two enterprise usage-logging features and the bucket policy that lets Kiro write to it, nothing more. The bucket blocks public access, enforces TLS, is versioned, and expires objects after 365 days. Its policy grants the `q.amazonaws.com` service principal `s3:PutObject`, scoped by `aws:SourceAccount` (this account) and an `aws:SourceArn` on the `codewhisperer` service ARN, so only this account's Kiro/Q Developer backend can write. Policy shape follows the [Amazon Q Developer prompt-logging docs](https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/q-admin-prompt-logging.html).
 
 Two features, both delivering into this one bucket:
 
@@ -159,11 +159,11 @@ done
 
 Write `${A}` with braces: in zsh, `$A:role` is read as a history modifier and corrupts the ARN.
 
-Protect the `production` environment (Settings > Environments): limit deployment branches to `main` and, if you want, require a reviewer. `dev` can be limited to the `dev` branch. Each GitHub environment name must match the role trust exactly.
+Protect the `production` environment (Settings > Environments): allow release tags and, if you want, require a reviewer. For `dev`, allow `main` and branches used for manual testing. Each GitHub environment name must match the role trust exactly.
 
 ### Setup
 
-Create two GitHub environments, `production` and `dev`, and set `AWS_REGION` and the seven role variables in each (see above). The workflow picks the environment from the branch, so the variable names are the same in both. First-time order: registries, then the devops-content agent, then the content sync, then registries again (to add the devops-content record) and skills. The skills publisher imports the registry ARNs, and the registries read the agent's endpoint from its stack output.
+Create two GitHub environments, `production` and `dev`, and set `AWS_REGION` and the seven role variables in each (see above). Pushes to `main` select `dev`, release-tag refs select `production`, and manual runs from branches use `stage`; both environments use the same variable names. First-time order: registries, then the devops-content agent, then the content sync, then registries again (to add the devops-content record) and skills. The skills publisher imports the registry ARNs, and the registries read the agent's endpoint from its stack output.
 
 ## Working in this repo
 

@@ -12,14 +12,14 @@ Monorepo for infrastructure stacks that deploy AI and developer services on AWS,
 | [kiro-enterprise-configuration](kiro-enterprise-configuration) | Kiro MCP allow-list and the CDN that serves it | `AgentRegistryDevs` |
 | [kiro-usage-logging](kiro-usage-logging) | Destination S3 bucket and bucket policy for Kiro prompt logs and per-user activity reports | `AgentRegistryDevs` |
 | [github-oidc-setup](github-oidc-setup) | GitHub OIDC provider and the workflow deploy roles (run once by an admin) | `AgentRegistryDevs` |
-| [DevOps-Team-Content](DevOps-Team-Content) | Obsidian vault (Markdown notes) served by the devops-content MCP server | `DevOpsDevs` |
+| [garden](garden) | Trellis docs and research notes: an Obsidian vault (Markdown) served by the devops-content MCP server | `DevOpsDevs` |
 
 These began as separate repositories (`SmarterPrey/AgentRegistries`, `AgentsSkills`, `DevOps-Team-Content`) and were merged here with their history preserved. Those repositories are no longer the source of truth.
 
 ## How the pieces fit
 
 ```
-DevOps-Team-Content  ──synced to S3──▶  AgentsSkills/agents/devops-content-mcp
+garden  ──synced to S3──▶  AgentsSkills/agents/devops-content-mcp
                                           │ registered as a record in
                                           ▼
                       AgentRegistries/packages/kiro-agent-gateway   (CUSTOM_JWT, for Kiro)
@@ -62,7 +62,7 @@ Each part is deployed by the same reusable workflow, `pipeline.yml`, which has n
 
 The same gate runs on every pull request into `main` as the `assess` status, where it also reviews the packages and actions the pull request changes (GitHub dependency review). When it fails, fix the dependency in the same pull request; each push runs it again.
 
-A second workflow, `sync-devops-content.yml`, copies `DevOps-Team-Content/**` Markdown to the devops-content S3 bucket (`CONTENT_SYNC_ROLE_ARN`).
+A second workflow, `sync-devops-content.yml`, copies `garden/**` Markdown to the devops-content S3 bucket (`CONTENT_SYNC_ROLE_ARN`).
 
 Nothing here uses a stored token or key: AWS access is by GitHub OIDC, and the Socket checks use its GitHub app and its keyless firewall.
 

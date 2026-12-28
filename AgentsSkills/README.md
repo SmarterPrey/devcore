@@ -16,7 +16,7 @@ Agents and skills published through the registries in AgentRegistries.
 cd agents/devops-content-mcp
 npm install
 npm run build
-npm run dev                                   # streamable HTTP on :8000/mcp, reads ../../../DevOps-Team-Content
+npm run dev                                   # streamable HTTP on :8000/mcp, reads ../../../garden
 node dist/server.js --stdio                   # stdio, for local clients
 npm run synth                                 # DevopsContentMcpStack: bucket, image, AgentCore Runtime
 ```

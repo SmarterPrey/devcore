@@ -1,32 +1,9 @@
 ---
-# ─── Identity ───────────────────────────────────────────────
-type: product-research
 product: "LM Studio"
 vendor: "Element Labs, Inc."
-aliases: ["LM Studio", "lms", "llmster", "Bionic", "LM Link"]
 url: "https://lmstudio.ai"
 docs: "https://lmstudio.ai/docs"
-repo: "https://github.com/lmstudio-ai"   # CLI/SDKs/MLX engine only — the app itself is closed source
-
-# ─── Classification ─────────────────────────────────────────
-category: "local-llm-runtime"
-deployment: "self-hosted (desktop app + headless daemon); optional vendor cloud for Bionic"
-license: "proprietary (SDKs, CLI and MLX engine are MIT)"
-pricing-model: "free for the local app; per-seat subscription for Bionic cloud inference"
-
-# ─── Assessment ─────────────────────────────────────────────
-status: "researching"
-verdict: "trial"
-confidence: "medium"
-maturity: "ga"
-
-# ─── Provenance ─────────────────────────────────────────────
-researched: 2026-09-13
 updated: 2026-09-13
-version-reviewed: "LM Studio 0.4.24 (Sep 9, 2026); Bionic 1.1.2 (Sep 8, 2026)"
-researcher: "agent"
-
-tags: [research/product, category/local-llm-runtime, status/researching, verdict/trial]
 ---
 
 # Element Labs — LM Studio

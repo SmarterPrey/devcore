@@ -1,32 +1,9 @@
 ---
-# ─── Identity ───────────────────────────────────────────────
-type: product-research
 product: "Backstage"
 vendor: "Spotify (donated to CNCF); commercial hosting by Spotify (Portal) and Roadie; enterprise distribution by Red Hat (Developer Hub)"
-aliases: ["Backstage.io", "CNCF Backstage", "Spotify Portal for Backstage", "Red Hat Developer Hub", "RHDH"]
 url: "https://backstage.io/"
 docs: "https://backstage.io/docs/overview/generated-index/"
-repo: "https://github.com/backstage/backstage"
-
-# ─── Classification ─────────────────────────────────────────
-category: "Internal Developer Platform (IDP) / Developer Portal & Software Catalog"
-deployment: "self-hosted (open source) | hybrid (RHDH on OpenShift) | SaaS/managed (Spotify Portal, Roadie)"
-license: "Apache-2.0 (core project and RHDH); Spotify Portal and Roadie are proprietary hosted offerings built on it"
-pricing-model: "free (self-hosted) | per-seat/subscription (Roadie, Spotify Portal) | subscription (RHDH via Red Hat/OpenShift entitlement)"
-
-# ─── Assessment ─────────────────────────────────────────────
-status: "researching"
-verdict: "trial"
-confidence: "medium"
-maturity: "ga"
-
-# ─── Provenance ─────────────────────────────────────────────
-researched: 2026-09-13
 updated: 2026-09-13
-version-reviewed: "v1.54.6 (self-hosted core, Aug 2026); Red Hat Developer Hub 1.5 referenced for enterprise distribution"
-researcher: "agent"
-
-tags: [research/product, category/developer-portal, status/researching, verdict/trial]
 ---
 
 # Spotify — Backstage

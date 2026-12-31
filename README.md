@@ -173,7 +173,7 @@ Open a pull request against `main`. A change that spans directories lands as one
 
 Dependencies are checked twice by Socket. Its GitHub app comments on any pull request that changes a `package.json` or `package-lock.json`, and every workflow installs through Socket Firewall (`sfw npm ci`), which stops the run if a package is confirmed malware. Before any deploy, the `assess` job does the same for the whole repository. The app applies Socket's Comprehensive security policy, set in the Socket dashboard. Socket does not open pull requests on its own yet.
 
-Dependabot opens pull requests for npm packages and GitHub Actions every week, and for security fixes as they appear. Its settings are in `.github/dependabot.yml`. Link an issue to each one before merging.
+Update npm packages with `.github/scripts/update-deps.sh`, about once a month. It updates every lockfile within the ranges in `package.json`, skips releases less than a week old, builds and synthesizes each part, and lists the major versions and GitHub Actions to update by hand. Commit the result in one pull request. Nothing updates by itself, so when GitHub raises a security alert, run the script with `MIN_AGE_DAYS=0` for that directory.
 
 ### Sprints, issues and change requests
 

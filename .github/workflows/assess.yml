@@ -110,7 +110,7 @@ jobs:
       # named in workflow files. Reads GitHub's dependency graph with the run's own token.
       - name: Review dependencies the pull request changes
         if: always() && github.event_name == 'pull_request'
-        uses: actions/dependency-review-action@v4
+        uses: actions/dependency-review-action@v5
         with:
           fail-on-severity: high
           fail-on-scopes: runtime, development, unknown

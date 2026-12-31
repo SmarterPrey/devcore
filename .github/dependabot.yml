@@ -28,6 +28,16 @@ updates:
       other-minor:
         patterns: ["*"]
         update-types: [minor, patch]
+      other-major:
+        patterns: ["*"]
+        update-types: [major]
+    # Major versions to take on purpose, not weekly. Security updates are not affected.
+    ignore:
+      # Match the Node version the workflows and the container image use.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /

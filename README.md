@@ -1,4 +1,4 @@
-# devcore
+# Trellis
 
 Monorepo for infrastructure stacks that deploy AI and developer services on AWS, including the AgentCore registries and MCP services used by Kiro and Amazon Quick. It holds the stacks and the supporting agents, skills, and team content in one repository so they are versioned together.
 
@@ -34,8 +34,8 @@ AgentsSkills  ──agents and skills published to──┘
 ## Getting started
 
 ```
-git clone https://github.com/SmarterPrey/devcore.git
-cd devcore/AgentRegistries
+git clone https://github.com/SmarterPrey/trellis.git
+cd trellis/AgentRegistries
 npm install
 npm run build
 npm run synth
@@ -132,7 +132,7 @@ Enabling either is a manual console step with no API (same as the allow-list): i
 
 ### AWS access for the workflows (GitHub OIDC)
 
-The workflows sign in with short-lived GitHub OIDC tokens, so no AWS keys are stored in GitHub. `github-oidc-setup` creates the GitHub OIDC provider and 14 roles (7 workflows x `production`/`dev`). Each role trusts only `repo:SmarterPrey@135157929/devcore@1429268110:environment:<name>` and the same subject with `trellis` as the repository name, while the repository is being renamed (this repo's immutable OIDC subject; check yours with `gh api repos/SmarterPrey/devcore/actions/oidc/customization/sub` and override with `-c subjectPrefix=...`), so a dev run can't assume a production role. The roles deploy through the CDK bootstrap roles (`cdk-hnb659fds-*`), so they hold almost no permissions themselves; the content-sync and Kiro-config roles add scoped S3 access.
+The workflows sign in with short-lived GitHub OIDC tokens, so no AWS keys are stored in GitHub. `github-oidc-setup` creates the GitHub OIDC provider and 14 roles (7 workflows x `production`/`dev`). Each role trusts only `repo:SmarterPrey@135157929/trellis@1429268110:environment:<name>` (this repo's immutable OIDC subject; check yours with `gh api repos/SmarterPrey/trellis/actions/oidc/customization/sub` and override with `-c subjectPrefix=...`), so a dev run can't assume a production role. The roles deploy through the CDK bootstrap roles (`cdk-hnb659fds-*`), so they hold almost no permissions themselves; the content-sync and Kiro-config roles add scoped S3 access.
 
 Run once, with an administrator session in the target account, in a Region where CDK is bootstrapped (us-east-1 here):
 
@@ -148,7 +148,7 @@ Then create the two GitHub environments and set their variables from the stack o
 A=$(aws sts get-caller-identity --query Account --output text)
 for env in production dev; do
   p=""; [ $env = dev ] && p="dev-"
-  gh api -X PUT repos/SmarterPrey/devcore/environments/$env
+  gh api -X PUT repos/SmarterPrey/trellis/environments/$env
   gh variable set AWS_REGION --env $env --body us-east-1
   for pair in REGISTRIES:registries SKILLS:skills AGENTS:agents QUICK_CONFIG:quick-config KIRO_CONFIG:kiro-config USAGE_LOGGING:usage-logging; do
     gh variable set ${pair%%:*}_DEPLOY_ROLE_ARN --env $env --body "arn:aws:iam::${A}:role/github-${p}${pair##*:}"

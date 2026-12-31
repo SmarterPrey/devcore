@@ -3,10 +3,9 @@ import { Construct } from 'constructs';
 
 export interface GithubOidcStackProps extends StackProps {
   readonly repo: string; // owner/name
-  // Prefixes of the OIDC `sub` claim, up to ":environment:"; a role trusts any of them. One must match
-  // the repo's OIDC subject setting
+  // Prefix of the OIDC `sub` claim, up to ":environment:". Must match the repo's OIDC subject setting
   // (gh api repos/<repo>/actions/oidc/customization/sub); defaults to the classic "repo:<repo>".
-  readonly subjectPrefixes?: string[];
+  readonly subjectPrefix?: string;
 }
 
 // GitHub environment -> variable values. A role trusts exactly one environment, so a run from the dev
@@ -68,8 +67,6 @@ export class GithubOidcStack extends Stack {
       clientIds: ['sts.amazonaws.com'],
     });
 
-    const subjectPrefixes = props.subjectPrefixes ?? [`repo:${props.repo}`];
-
     for (const env of ENVIRONMENTS) {
       for (const wf of WORKFLOWS) {
         const role = new iam.Role(this, `${env.name}-${wf.id}`, {
@@ -77,7 +74,7 @@ export class GithubOidcStack extends Stack {
           assumedBy: new iam.WebIdentityPrincipal(provider.oidcProviderArn, {
             StringEquals: {
               'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com',
-              'token.actions.githubusercontent.com:sub': subjectPrefixes.map((prefix) => `${prefix}:environment:${env.name}`),
+              'token.actions.githubusercontent.com:sub': `${props.subjectPrefix ?? `repo:${props.repo}`}:environment:${env.name}`,
             },
           }),
         });

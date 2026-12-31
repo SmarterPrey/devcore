@@ -1,0 +1,31 @@
+# Settings for the published garden. Anything not listed here uses Quartz's defaults.
+# Options: https://quartz.jzhao.xyz/configuration
+extends: default
+configuration:
+  pageTitle: Trellis
+  # The address of the site, without https://. Change it when the custom domain is set up.
+  baseUrl: smarterprey.github.io/trellis
+  analytics: null
+  fonts:
+    fontOrigin: selfHosted # readers' browsers do not contact Google
+  links:
+    disableBrokenWikilinks: true # links to notes that do not exist show as plain text
+  ignorePatterns:
+    - .obsidian
+    - .copilot
+    - Excalidraw # drawings are stored in a format Quartz cannot show
+plugins:
+  - source: "@quartz-community/cname"
+    enabled: false # the domain is set in the repository's Pages settings
+  - source: "@quartz-community/encrypted-pages"
+    enabled: false
+  - source: "@quartz-community/footer"
+    enabled: true
+    options:
+      links:
+        GitHub: https://github.com/SmarterPrey/trellis
+        Discord Community: null # Quartz's own link
+  - source: "@quartz-community/note-properties"
+    enabled: true
+    options:
+      hidePropertiesView: true

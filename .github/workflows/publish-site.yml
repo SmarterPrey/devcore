@@ -1,0 +1,72 @@
+name: Publish site
+
+# Builds the garden into a website (site/build.sh) and publishes it to GitHub Pages on every push to
+# main that changes the notes or the site. A pull request only builds it, to show that it still works.
+# There is one site, not one per stage.
+#
+# Actions are pinned to commits, because the publish job can change a public website.
+on:
+  push:
+    branches: [main]
+    paths:
+      - garden/**
+      - site/**
+      - .github/workflows/publish-site.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - garden/**
+      - site/**
+      - .github/workflows/publish-site.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # Quartz's packages are installed through Socket Firewall, which blocks known malware.
+      - uses: socketdev/action@main
+        with:
+          mode: firewall
+          shims: 'false'
+      - name: Build the site
+        env:
+          NPM: sfw npm
+        run: site/build.sh
+      # Quartz builds a site even when it finds no notes, so compare the two counts. The site's
+      # search index lists every page, and only the pages Quartz makes itself have no content.
+      - name: Check that every note was published
+        run: |
+          notes=$(find garden -name '*.md' -not -path '*/.*' -not -path 'garden/Excalidraw/*' | wc -l)
+          published=$(jq '[.[] | select(.content != "")] | length' site/public/static/contentIndex.json)
+          echo "$published of $notes notes published" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$notes" -gt 0 ] && [ "$published" -ge "$notes" ]
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site/public
+
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write # proves to GitHub Pages which workflow is publishing
+    concurrency:
+      group: publish-site
+      cancel-in-progress: false
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

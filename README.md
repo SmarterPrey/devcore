@@ -184,6 +184,10 @@ Work is planned in a GitHub Project and traced through issues.
 
 Sprint data lives on the project, not on the issue, and workflows cannot read it. Anything a workflow must check, such as the change request, is recorded on the issue.
 
+## For coding agents
+
+This repository is maintained with Claude Code. The rules it follows here are in [AGENTS.md](AGENTS.md), which [CLAUDE.md](CLAUDE.md) imports so that Claude Code loads them in every session.
+
 ## Ownership and review
 
 There is no CODEOWNERS file. Anyone with write access can change any directory, and review is by convention: ask the owning team (see the Layout table) to review changes to their directory.

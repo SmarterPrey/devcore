@@ -94,10 +94,14 @@ done <<<"$dirs" | sort -u
 
 echo
 echo "GitHub Actions to update by hand:"
-grep -rhoE 'uses: [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@v[0-9]+' .github/workflows | sed 's/uses: //' | sort -u |
+# An action is named by its major version (@v7), or pinned to a commit with its release in a comment
+# (@<commit> # v7.0.1). A pinned one is listed whenever there is any newer release.
+grep -rhoE 'uses: [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@(v[0-9]+|[0-9a-f]{40} # v[0-9.]+)' .github/workflows |
+  sed -E 's/uses: //; s/@[0-9a-f]{40} # /@/' | sort -u |
   while IFS=@ read -r repo have; do
     latest=$(gh api "repos/$repo/releases/latest" --jq .tag_name 2>/dev/null) || { echo "  $repo: could not read its latest release"; continue; }
-    if [ "${latest%%.*}" != "$have" ]; then echo "  $repo $have -> $latest"; fi
+    case $have in *.*) same=$latest ;; *) same=${latest%%.*} ;; esac
+    if [ "$same" != "$have" ]; then echo "  $repo $have -> $latest"; fi
   done
 
 exit $status

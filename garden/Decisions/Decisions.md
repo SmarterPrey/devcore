@@ -97,6 +97,16 @@ The choices that shape Trellis, each with what was weighed in making it. They ar
 - Someone should be able to take one MCP server without taking the whole repository.
 - A little duplication between units is accepted as the price of independence.
 
+### The garden is a public website
+
+**Decision.** Every push to `main` that changes the notes builds them into a website with Quartz and publishes it to GitHub Pages. The whole vault is published except drawings. There is one site, with no dev copy.
+
+**Considerations.**
+- The notes use Obsidian links, callouts and diagrams. GitHub Pages does not show all of these on its own, and Quartz is made for them.
+- The notes are already public in the repository, so publishing at merge reveals nothing new. Waiting for a release would only delay corrections.
+- Quartz is downloaded at a pinned commit and run directly. Its ready-made GitHub Action is new and does not pin the actions it uses.
+- The dependency gate does not read Quartz's own lockfile. Socket Firewall still checks its packages for malware, and Quartz only processes this vault.
+
 ## Planning and traceability
 
 ### GitHub is the only tracker

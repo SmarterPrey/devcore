@@ -13,6 +13,7 @@ Monorepo for infrastructure stacks that deploy AI and developer services on AWS,
 | [kiro-usage-logging](kiro-usage-logging) | Destination S3 bucket and bucket policy for Kiro prompt logs and per-user activity reports | `AgentRegistryDevs` |
 | [github-oidc-setup](github-oidc-setup) | GitHub OIDC provider and the workflow deploy roles (run once by an admin) | `AgentRegistryDevs` |
 | [garden](garden) | Trellis docs and research notes: an Obsidian vault (Markdown) served by the devops-content MCP server | `DevOpsDevs` |
+| [site](site) | Builds `garden` into the public website, published by `publish-site.yml` | `DevOpsDevs` |
 
 These began as separate repositories (`SmarterPrey/AgentRegistries`, `AgentsSkills`, `DevOps-Team-Content`) and were merged here with their history preserved. Those repositories are no longer the source of truth.
 
@@ -65,6 +66,8 @@ The same gate runs on every pull request into `main` as the `assess` status, whe
 Pull requests also run `synth.yml`, which builds and synthesizes every CDK part without AWS access and reports as the `synth` status.
 
 A second workflow, `sync-devops-content.yml`, copies `garden/**` Markdown to the devops-content S3 bucket (`CONTENT_SYNC_ROLE_ARN`).
+
+A third, `publish-site.yml`, builds `garden/**` into a website and publishes it to GitHub Pages on every push to `main`. There is one site, not one per stage. See [site](site).
 
 Nothing here uses a stored token or key: AWS access is by GitHub OIDC, and the Socket checks use its GitHub app and its keyless firewall.
 

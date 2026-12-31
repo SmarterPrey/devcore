@@ -1,0 +1,67 @@
+name: Synth
+
+# Builds and synthesizes every CDK part on a pull request into main, one job per lockfile, so a
+# part that cannot deploy fails before merge. A CDK CLI older than the library it reads is one
+# such fault: it passes the type check and stops only at synth.
+#
+# No AWS access: synth uses no credentials, and nothing here deploys.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.list.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: list
+        run: |
+          parts=$(git ls-files | grep -E '(^|/)package-lock\.json$' | xargs -n1 dirname | jq -Rsc 'split("\n") | map(select(. != ""))')
+          echo "parts=$parts" >> "$GITHUB_OUTPUT"
+
+  part:
+    name: ${{ matrix.part }}
+    needs: discover
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.discover.outputs.parts) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v5
+      # Not pinned on purpose: the action follows its main branch and downloads the newest firewall.
+      - uses: socketdev/action@main
+        with:
+          mode: firewall
+          shims: 'false'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: sfw npm ci
+      - run: npm run build --if-present
+      - run: npm run check --if-present
+      - run: npm run validate --if-present
+      - run: npm run synth
+
+  # One status with a fixed name, whatever parts exist, so a branch rule can require it.
+  synth:
+    needs: [discover, part]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          DISCOVER: ${{ needs.discover.result }}
+          PARTS: ${{ needs.part.result }}
+        run: |
+          if [ "$DISCOVER" != success ] || [ "$PARTS" != success ]; then
+            echo "::error::A part did not build or synthesize. See its job."
+            exit 1
+          fi

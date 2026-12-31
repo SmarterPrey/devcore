@@ -62,6 +62,8 @@ Each part is deployed by the same reusable workflow, `pipeline.yml`, which has n
 
 The same gate runs on every pull request into `main` as the `assess` status, where it also reviews the packages and actions the pull request changes (GitHub dependency review). When it fails, fix the dependency in the same pull request; each push runs it again.
 
+Pull requests also run `synth.yml`, which builds and synthesizes every CDK part without AWS access and reports as the `synth` status.
+
 A second workflow, `sync-devops-content.yml`, copies `garden/**` Markdown to the devops-content S3 bucket (`CONTENT_SYNC_ROLE_ARN`).
 
 Nothing here uses a stored token or key: AWS access is by GitHub OIDC, and the Socket checks use its GitHub app and its keyless firewall.

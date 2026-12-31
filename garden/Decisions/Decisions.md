@@ -1,6 +1,6 @@
 ---
 type: decisions
-updated: 2026-12-23
+updated: 2026-12-31
 tags: [decisions]
 ---
 
@@ -37,6 +37,17 @@ The choices that shape Trellis, each with what was weighed in making it. They ar
 - A security tool is most useful with its newest detections, which argues against pinning.
 - Not pinning means trusting the publisher's main branch on every run. That trust is accepted for this one tool.
 - Automatic fix pull requests add noise before the team has a routine for reviewing them.
+
+### Update packages with a script
+
+**Decision.** npm packages are updated about once a month by a script, `.github/scripts/update-deps.sh`, and the result goes into one pull request. Dependabot opens no pull requests. GitHub's security alerts stay on.
+
+**Considerations.**
+- A bot that opens a pull request for each update crowds out the ones people open. Each also needs an issue linked and a review.
+- Nothing updates unless someone runs the script, security fixes included. The gate still blocks high and critical vulnerabilities, but medium ones depend on someone reading the alerts.
+- A release can be bad or malicious on its first day, so the script skips anything less than a week old. A security fix can skip the wait.
+- A scheduled workflow could run the script, but by default a pull request opened with a workflow's own token does not start the required checks.
+- Major versions and GitHub Actions are listed by the script and updated by hand, because they can need changes here.
 
 ### Nothing identifying in the repository
 
@@ -101,7 +112,7 @@ The choices that shape Trellis, each with what was weighed in making it. They ar
 
 **Considerations.**
 - A reference in a commit message is only text. A pull request link is a relationship that a workflow can read and require.
-- Automated dependency updates have no issue of their own, so each needs one linked before it can merge.
+- Routine package updates need an issue too, which is one more reason to make them in a single pull request.
 
 ### Sprints are project iterations
 

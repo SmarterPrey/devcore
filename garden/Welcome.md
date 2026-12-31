@@ -15,6 +15,7 @@ Trellis is a working example of how an enterprise DevOps team runs its agentic i
 
 ## How we work
 
+- [[Spec Driven Development]]
 - [[Trunk-based development]]
 - [[Issues, sprints and change requests]]
 - [[Dependency gate]]

@@ -13,7 +13,7 @@ There is one long-lived branch, `main`. All work happens on short-lived branches
 1. Start from an issue. See [[Issues, sprints and change requests]].
 2. Create a branch from `main`, named `<github-handle>/<short-description>`, and keep it small.
 3. Open a pull request with `Closes #<number>` in its description.
-4. Two checks must pass before it can merge: `linked-issue` and `assess` (the [[Dependency gate]]).
+4. Three checks must pass before it can merge: `linked-issue`, `assess` (the [[Dependency gate]]), and `synth`, which builds and synthesizes every CDK part.
 5. Merge. The changed units deploy to the dev stage.
 6. Delete the branch.
 
@@ -24,7 +24,7 @@ Branches are named `<github-handle>/<short-description>`, in lower case with hyp
 ## What protects `main`
 
 - It cannot be deleted or force-pushed.
-- Both checks are required, so a change can only arrive through a pull request.
+- All three checks are required, so a change can only arrive through a pull request.
 
 ## Why trunk-based
 

@@ -1,32 +1,9 @@
 ---
-# ─── Identity ───────────────────────────────────────────────
-type: product-research
 product: "Personal AI Router"
 vendor: "NVIDIA"
-aliases: ["PAIR", "nvpair", "NVIDIA PAIR"]
 url: "https://www.nvidia.com/en-us/ai-on-rtx/personal-ai-router/"
 docs: "https://docs.nvidia.com/local-ai/nvpair/"
-repo: "https://github.com/NVIDIA/Personal-AI-Router"
-
-# ─── Classification ─────────────────────────────────────────
-category: "local-inference-routing"
-deployment: "self-hosted"
-license: "Apache-2.0"
-pricing-model: "free"
-
-# ─── Assessment ─────────────────────────────────────────────
-status: "researching"
-verdict: "trial"
-confidence: "medium"
-maturity: "beta"
-
-# ─── Provenance ─────────────────────────────────────────────
-researched: 2026-09-13
 updated: 2026-09-13
-version-reviewed: "0.1.1"
-researcher: "agent"
-
-tags: [research/product, category/local-inference-routing, status/researching, verdict/trial]
 ---
 
 # NVIDIA — Personal AI Router

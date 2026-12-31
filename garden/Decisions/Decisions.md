@@ -40,13 +40,14 @@ The choices that shape Trellis, each with what was weighed in making it. They ar
 
 ### Update packages with a script
 
-**Decision.** npm packages are updated about once a month by a script, `.github/scripts/update-deps.sh`, and the result goes into one pull request. Dependabot opens no pull requests. GitHub's security alerts stay on.
+**Decision.** npm packages are updated every week by a script, `.github/scripts/update-deps.sh`. A scheduled Claude Code task runs it and opens one pull request, which a person reviews and merges. Dependabot opens no pull requests. GitHub's security alerts stay on.
 
 **Considerations.**
 - A bot that opens a pull request for each update crowds out the ones people open. Each also needs an issue linked and a review.
-- Nothing updates unless someone runs the script, security fixes included. The gate still blocks high and critical vulnerabilities, but medium ones depend on someone reading the alerts.
+- A security fix waits for the weekly run unless someone runs the script sooner. The gate still blocks high and critical vulnerabilities, but medium ones depend on someone reading the alerts.
 - A release can be bad or malicious on its first day, so the script skips anything less than a week old. A security fix can skip the wait.
-- A scheduled workflow could run the script, but by default a pull request opened with a workflow's own token does not start the required checks.
+- The schedule and its instructions live in Claude, outside the repository, and depend on one person's account. Anyone can still run the script by hand.
+- A scheduled GitHub workflow could run the script instead, but by default a pull request opened with a workflow's own token does not start the required checks.
 - Major versions and GitHub Actions are listed by the script and updated by hand, because they can need changes here.
 
 ### Nothing identifying in the repository

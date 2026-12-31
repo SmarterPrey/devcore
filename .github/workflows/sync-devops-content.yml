@@ -38,7 +38,7 @@ jobs:
       ref: ${{ steps.plan.outputs.ref }}
       change-request: ${{ steps.plan.outputs.change_request }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: plan
@@ -64,7 +64,7 @@ jobs:
       STACK_PREFIX: ${{ needs.plan.outputs.environment == 'dev' && 'dev-' || '' }}
       CHANGE_REQUEST: ${{ needs.plan.outputs.change-request }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.plan.outputs.ref }}
       - uses: aws-actions/configure-aws-credentials@v6

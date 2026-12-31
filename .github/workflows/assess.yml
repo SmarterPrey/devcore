@@ -33,7 +33,7 @@ jobs:
       checks: read
       pull-requests: write # dependency review comments on the pull request when it fails
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref }}
       # Not pinned on purpose: the action follows its main branch and downloads the newest firewall.

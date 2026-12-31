@@ -56,7 +56,7 @@ jobs:
       run:
         working-directory: ${{ inputs.unit }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref }}
       # Socket Firewall blocks packages confirmed as malware at install time. It works by filtering

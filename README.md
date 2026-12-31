@@ -132,7 +132,7 @@ Enabling either is a manual console step with no API (same as the allow-list): i
 
 ### AWS access for the workflows (GitHub OIDC)
 
-The workflows sign in with short-lived GitHub OIDC tokens, so no AWS keys are stored in GitHub. `github-oidc-setup` creates the GitHub OIDC provider and 14 roles (7 workflows x `production`/`dev`). Each role trusts only `repo:SmarterPrey@135157929/devcore@1429268110:environment:<name>` (this repo's immutable OIDC subject; check yours with `gh api repos/SmarterPrey/devcore/actions/oidc/customization/sub` and override with `-c subjectPrefix=...`), so a dev run can't assume a production role. The roles deploy through the CDK bootstrap roles (`cdk-hnb659fds-*`), so they hold almost no permissions themselves; the content-sync and Kiro-config roles add scoped S3 access.
+The workflows sign in with short-lived GitHub OIDC tokens, so no AWS keys are stored in GitHub. `github-oidc-setup` creates the GitHub OIDC provider and 14 roles (7 workflows x `production`/`dev`). Each role trusts only `repo:SmarterPrey@135157929/devcore@1429268110:environment:<name>` and the same subject with `trellis` as the repository name, while the repository is being renamed (this repo's immutable OIDC subject; check yours with `gh api repos/SmarterPrey/devcore/actions/oidc/customization/sub` and override with `-c subjectPrefix=...`), so a dev run can't assume a production role. The roles deploy through the CDK bootstrap roles (`cdk-hnb659fds-*`), so they hold almost no permissions themselves; the content-sync and Kiro-config roles add scoped S3 access.
 
 Run once, with an administrator session in the target account, in a Region where CDK is bootstrapped (us-east-1 here):
 

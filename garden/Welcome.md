@@ -20,7 +20,6 @@ Trellis is a working example of how an enterprise DevOps team runs its agentic i
 - [[Dependency gate]]
 - [[Releasing to production]]
 - [[VS Code Configuration Management]]
-- [[VS Code Protection Options]]
 - [[GitHub Actions Protection Options]]
 
 ## Why it is this way

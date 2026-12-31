@@ -66,7 +66,7 @@ jobs:
         with:
           mode: firewall
           shims: 'false'
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       # AgentCore Runtime is arm64-only; the runner is x86, so the image builds under emulation.

@@ -41,7 +41,7 @@ jobs:
         with:
           mode: firewall
           shims: 'false'
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       # Download every dependency of every unit through the firewall, without running install

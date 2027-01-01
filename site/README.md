@@ -17,10 +17,11 @@ Then open http://localhost:8080. The first run downloads Quartz. Run it again to
 | File | Purpose |
 |---|---|
 | `build.sh` | Downloads Quartz at a pinned commit and builds the site into `site/public` |
+| `check-links.mjs` | Fails the build on a link to a missing note |
 | `serve.mjs` | Serves the built site for a preview |
 | `quartz.config.yaml` | Title, address and which parts of Quartz are on |
 
-`Welcome.md` becomes the home page. A link to a note that does not exist shows as plain text. Drawings in `Excalidraw` are left out.
+`Welcome.md` becomes the home page. A link to a note that does not exist fails the build, and the message names the line. Drawings in `Excalidraw` are left out.
 
 ## Publishing
 

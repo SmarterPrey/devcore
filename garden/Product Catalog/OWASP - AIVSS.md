@@ -385,13 +385,8 @@ Confidence is medium. The mechanics rest on the primary specification and the pr
 
 ## Related Notes
 
-- [[AI Security - MOC]]
 - [[FIRST - CVSS v4.0|CVSS v4.0]]
 - [[CISA - SSVC|CISA SSVC]]
-- [[OWASP Top 10 for Agentic Applications]]
-- [[CSA MAESTRO]]
-- [[AIUC-1]]
-- [[GitHub Enterprise EMU Governance]]
 
 ## Changelog
 

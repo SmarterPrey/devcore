@@ -270,14 +270,6 @@ Backstage's core value proposition — a git-native, auto-discovered service cat
 18. [Backstage Cost 2026: $200k–$1.2M All-In for a Self-Hosted IDP — PlatformEngineeringCost.com](https://platformengineeringcost.com/backstage-cost) — third-party analysis, accessed 2026-09-13
 19. [Plans and Pricing | Port](https://www.port.io/pricing) — vendor pricing page, accessed 2026-09-13
 
-## Related Notes
-
-- [[Internal Developer Platform (IDP) - MOC]]
-- [[Foundation - Developer Portal]]
-- [[Red Hat Developer Hub]]
-- [[GitHub Enterprise EMU Governance]]
-- [[Neptune Knowledge Graph]]
-
 ## Changelog
 
 | Date | Change | By |

@@ -8,6 +8,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+# Stop on a link to a note that does not exist. Quartz would publish it as plain text.
+node check-links.mjs
+
 # Quartz v5.6.0. The commit is pinned, so a moved tag cannot change what runs.
 QUARTZ_COMMIT=c133b7950103698a4fdeb8262f14642c1523d9da
 

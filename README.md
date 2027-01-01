@@ -12,6 +12,7 @@ Monorepo for infrastructure stacks that deploy AI and developer services on AWS,
 | [kiro-enterprise-configuration](kiro-enterprise-configuration) | Kiro MCP allow-list and the CDN that serves it | `AgentRegistryDevs` |
 | [kiro-usage-logging](kiro-usage-logging) | Destination S3 bucket and bucket policy for Kiro prompt logs and per-user activity reports | `AgentRegistryDevs` |
 | [github-oidc-setup](github-oidc-setup) | GitHub OIDC provider and the workflow deploy roles (run once by an admin) | `AgentRegistryDevs` |
+| [public-dns](public-dns) | Public Route 53 hosted zone for a domain (run once per domain by an admin) | `AgentRegistryDevs` |
 | [garden](garden) | Trellis docs and research notes: an Obsidian vault (Markdown) served by the devops-content MCP server | `DevOpsDevs` |
 | [site](site) | Builds `garden` into the public website, published by `publish-site.yml` | `DevOpsDevs` |
 

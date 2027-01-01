@@ -1,6 +1,6 @@
 ---
 type: platform
-updated: 2026-12-23
+updated: 2027-01-01
 tags: [platform, mcp, registry]
 ---
 
@@ -21,6 +21,7 @@ The infrastructure gives coding assistants a governed way to reach tools and tea
 | Quick enterprise configuration | The equivalent settings for Amazon Quick. |
 | Kiro usage logging | A bucket that receives Kiro's prompt logs and activity reports. |
 | GitHub OIDC setup | The trust between GitHub and AWS that lets workflows deploy without stored keys. |
+| Public DNS | The Route 53 zone for a public domain. |
 
 Registries for Copilot and Claude are planned and not built yet.
 
@@ -33,7 +34,7 @@ Registries for Copilot and Claude are planned and not built yet.
 
 ## Stages
 
-Everything is deployed twice in one AWS account: a dev stage, whose names start with `dev-`, and production. See [[Deployment pipeline]] for how a change moves from one to the other.
+Everything the pipeline deploys exists twice in one AWS account: a dev stage, whose names start with `dev-`, and production. An administrator deploys GitHub OIDC setup and public DNS by hand, once. See [[Deployment pipeline]] for how a change moves from one to the other.
 
 ## Principles
 

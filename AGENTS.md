@@ -28,7 +28,11 @@ Rules for coding agents working in this repository. The [README](README.md) expl
 - Session transcripts, prompt logs, or raw command output.
 - Generated output (`cdk.out/`, `cdk.context.json`, build directories) or per-user editor state.
 
-The same limits apply to issues, pull requests, and commit messages, which are public.
+The same limits apply to issues, pull requests, comments, and commit messages, including their titles. They are public, and GitHub keeps earlier versions after an edit.
+
+- Leave out details that identify the owner's environment even when they can be looked up elsewhere: domain names, DNS records and name servers, and which providers the owner uses for DNS, email, or payments. Collected in one place, they help an attacker.
+- Use placeholders such as `<DOMAIN>` from the first draft, even when the request names the real value. Give real values only in the conversation.
+- Products that the work is about, such as AWS or GitHub, may be named.
 
 ## Verify
 

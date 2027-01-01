@@ -52,9 +52,11 @@ The choices that shape Trellis, each with what was weighed in making it. They ar
 
 ### Nothing identifying in the repository
 
-**Decision.** No committed file holds an account number, a resource identifier, or the name of an organization or person. These values are supplied at deploy time.
+**Decision.** No committed file holds an account number, a resource identifier, a domain the owner runs, or the name of an organization or person. These values are supplied at deploy time. Issues, pull requests and commit messages follow the same rule.
 
 **Considerations.**
+- Some of these details can be looked up elsewhere. Collected beside a plan of work, they make a convincing phishing message easier to write.
+- GitHub keeps earlier versions of an edited issue, so a detail has to be left out from the start.
 - The repository is public, and a unit should be usable by another team without editing out someone else's values.
 - Role identifiers are configuration, not credentials, so they can live in GitHub's environment settings.
 

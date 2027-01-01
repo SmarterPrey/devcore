@@ -26,6 +26,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read # reads the site's address
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,7 +44,12 @@ jobs:
       - name: Build the site
         env:
           NPM: sfw npm
-        run: site/build.sh
+          GH_TOKEN: ${{ github.token }}
+        # The address comes from the Pages settings, so a custom domain is set in one place.
+        run: |
+          SITE_ADDRESS=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.html_url | sub("^https?://"; "") | sub("/$"; "")')
+          export SITE_ADDRESS
+          site/build.sh
       # Quartz builds a site even when it finds no notes, so compare the two counts. The site's
       # search index lists every page, and only the pages Quartz makes itself have no content.
       - name: Check that every note was published

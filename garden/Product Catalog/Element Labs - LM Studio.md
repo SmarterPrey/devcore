@@ -395,15 +395,6 @@ Confidence: **medium**. It rests on current vendor documentation and terms, whic
 20. [Ollama vs LM Studio](https://www.corsair.com/us/en/explorer/diy-builder/blogs/ollama-vs-lm-studio-which-local-llm-tool-should-you-use/) — third-party comparison, accessed 2026-09-13
 21. [Is LM Studio Safe to Use?](https://www.qwe.edu.pl/tutorial/is-lm-studio-safe-to-use/) — third-party security commentary (no SOC 2, liability cap), accessed 2026-09-13
 
-## Related Notes
-
-- [[Local AI MOC]]
-- [[Ollama]]
-- [[vLLM]]
-- [[Model Context Protocol]]
-- [[AI-Assisted Development Vision]]
-- [[Container Hosting GSOP]]
-
 ## Changelog
 
 | Date | Change | By |

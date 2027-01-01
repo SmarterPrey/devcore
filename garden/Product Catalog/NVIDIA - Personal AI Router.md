@@ -307,10 +307,7 @@ Confidence is medium: everything here comes from vendor documentation and the re
 
 ## Related Notes
 
-- [[local-ai]]
-- [[Ollama]]
-- [[LM Studio]]
-- [[DGX Spark]]
+- [[Element Labs - LM Studio|LM Studio]]
 
 ## Changelog
 

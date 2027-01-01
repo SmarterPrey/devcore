@@ -1,0 +1,14 @@
+{
+  "name": "scan",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "synth": "node test.js"
+  },
+  "devDependencies": {
+    "aws-cdk-lib": "^2.280.1",
+    "cdk-nag": "^3.1.0",
+    "constructs": "^10.8.1"
+  }
+}

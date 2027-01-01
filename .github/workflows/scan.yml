@@ -1,0 +1,87 @@
+name: Scan
+
+# Looks for security problems in the infrastructure and the container images, and reports them in the
+# repository's Security tab, under Code scanning. Findings do not fail the run; a scan that checked
+# nothing does. It deploys nothing. The scanners and their test are in security/scan.
+#
+#   infrastructure   every CDK app's template, with cdk-nag. Pull requests, main and weekly. No AWS access.
+#   images           the images deployed now, with Amazon ECR's free basic scanning. Weekly and after
+#                    each deploy, because new vulnerabilities are published for images that did not change.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 13 * * 1'
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Deploy]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  infrastructure:
+    if: github.event_name != 'workflow_run'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write # uploads the findings
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Not pinned on purpose: the action follows its main branch and downloads the newest firewall.
+      - uses: socketdev/action@main
+        with:
+          mode: firewall
+          shims: 'false'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install every lockfile through Socket Firewall
+        run: |
+          git ls-files | grep -E '(^|/)package-lock\.json$' | xargs -n1 dirname | while read -r dir; do
+            (cd "$dir" && sfw npm ci --ignore-scripts)
+          done
+      - run: node security/scan/test.js
+      - run: security/synth-all.sh "$RUNNER_TEMP/templates"
+      - run: node security/scan/infrastructure.js . "$RUNNER_TEMP/templates" "$RUNNER_TEMP/infrastructure.sarif"
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: ${{ runner.temp }}/infrastructure.sarif
+          category: infrastructure
+
+  images:
+    if: >-
+      github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'))
+    runs-on: ubuntu-latest
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write # signs in to AWS
+      security-events: write # uploads the findings
+    concurrency:
+      group: scan-images
+      cancel-in-progress: false
+    env:
+      # Not read by any step. GitHub masks a secret in the log only when the job refers to it.
+      MASKED_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.SCAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          mask-aws-account-id: true
+      - run: node security/scan/images.js . "$RUNNER_TEMP/images.sarif"
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: ${{ runner.temp }}/images.sarif
+          category: images

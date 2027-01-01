@@ -1,0 +1,4 @@
+[
+  { "stack": "DevopsContentMcpStack", "dockerfile": "AgentsSkills/agents/devops-content-mcp/Dockerfile" },
+  { "stack": "GithubMcpServerStack", "dockerfile": "AgentsSkills/agents/github-mcp-server/container/Dockerfile" }
+]

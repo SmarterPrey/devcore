@@ -17,6 +17,7 @@ Use it to see how the parts fit together, or copy one part into your own reposit
 | [public-dns](public-dns) | The DNS zone for a public domain |
 | [garden](garden) | The team's notes, as an Obsidian vault. Start with [Welcome](garden/Welcome.md) |
 | [site](site) | Builds the notes into a public website |
+| [security](security) | Scans of the infrastructure and container images |
 | [specs](specs) | Why things are the way they are, and what is planned |
 
 ## Quick start
@@ -63,7 +64,7 @@ Every CDK part has the same scripts:
 | `npm run synth` | Builds the CloudFormation template |
 
 1. Start from an issue, and branch from `main` as `<github-handle>/<short-description>`.
-2. Open a pull request with `Closes #<number>` in its description. Checks cover the linked issue, dependencies, every part's build, and the documents.
+2. Open a pull request with `Closes #<number>` in its description. Checks cover the linked issue, dependencies, every part's build, the infrastructure's security, and the documents.
 3. Merge. The parts you changed deploy to the dev stage.
 
 Production deploys only from a release tag with a change request ID. A change larger than a fix starts with a spec in [specs](specs).

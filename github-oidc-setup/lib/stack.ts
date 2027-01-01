@@ -17,7 +17,13 @@ const ENVIRONMENTS = [
 
 // One role per workflow. Each deploys through the CDK bootstrap roles, so they hold no resource
 // permissions of their own beyond what's listed in `extra`.
-const WORKFLOWS: { id: string; variable: string; cdk: boolean; extra?: (prefix: string) => iam.PolicyStatement[] }[] = [
+const WORKFLOWS: {
+  id: string;
+  variable: string;
+  cdk: boolean;
+  environments?: string[]; // all of them if left out
+  extra?: (prefix: string) => iam.PolicyStatement[];
+}[] = [
   { id: 'registries', variable: 'REGISTRIES_DEPLOY_ROLE_ARN', cdk: true },
   { id: 'skills', variable: 'SKILLS_DEPLOY_ROLE_ARN', cdk: true },
   {
@@ -48,6 +54,26 @@ const WORKFLOWS: { id: string; variable: string; cdk: boolean; extra?: (prefix: 
     cdk: false,
     extra: (prefix) => [bucketAccess(`${prefix}devopscontentmcpstack-contentbucket*`, ['s3:PutObject', 's3:DeleteObject'])],
   },
+  // Scans the deployed container images. It can read which image the two server stacks use, start a
+  // scan and read the findings. Both stages keep their images in one repository, so one role is enough.
+  {
+    id: 'scan',
+    variable: 'SCAN_ROLE_ARN',
+    cdk: false,
+    environments: ['dev'],
+    extra: () => [
+      new iam.PolicyStatement({
+        actions: ['cloudformation:GetTemplate'],
+        resources: ['DevopsContentMcpStack', 'GithubMcpServerStack'].flatMap((name) =>
+          ['', 'dev-'].map((prefix) => `arn:aws:cloudformation:*:*:stack/${prefix}${name}/*`),
+        ),
+      }),
+      new iam.PolicyStatement({
+        actions: ['ecr:StartImageScan', 'ecr:DescribeImageScanFindings'],
+        resources: ['arn:aws:ecr:*:*:repository/cdk-hnb659fds-container-assets-*'],
+      }),
+    ],
+  },
 ];
 
 // CloudFormation names bucket "<lowercased stack name>-<logical id><hash>".
@@ -69,6 +95,7 @@ export class GithubOidcStack extends Stack {
 
     for (const env of ENVIRONMENTS) {
       for (const wf of WORKFLOWS) {
+        if (wf.environments && !wf.environments.includes(env.name)) continue;
         const role = new iam.Role(this, `${env.name}-${wf.id}`, {
           roleName: `github-${env.prefix}${wf.id}`,
           assumedBy: new iam.WebIdentityPrincipal(provider.oidcProviderArn, {

@@ -34,6 +34,10 @@ on:
         description: Change request ID for a production deploy
         type: string
         default: ''
+    secrets:
+      aws-account-id:
+        description: Account number. Used only so that GitHub masks it in this run's log
+        required: false
 
 permissions:
   id-token: write
@@ -52,6 +56,8 @@ jobs:
       STAGE: ${{ inputs.environment == 'dev' && 'dev' || 'prod' }}
       STACK_PREFIX: ${{ inputs.environment == 'dev' && 'dev-' || '' }}
       CHANGE_REQUEST: ${{ inputs.change-request }}
+      # Not read by any step. GitHub masks a secret in the log only when the job refers to it.
+      MASKED_ACCOUNT_ID: ${{ secrets.aws-account-id }}
     defaults:
       run:
         working-directory: ${{ inputs.unit }}
@@ -82,6 +88,7 @@ jobs:
         with:
           role-to-assume: ${{ vars[inputs.role-variable] }}
           aws-region: ${{ vars.AWS_REGION }}
+          mask-aws-account-id: true
       - if: inputs.arm64
         uses: aws-actions/amazon-ecr-login@v2
         with:
@@ -92,13 +99,31 @@ jobs:
       - run: npm run build --if-present
       - run: npm run check --if-present
       - run: npm run validate --if-present
+      # Run logs and summaries are public. Deploy output names real resources, so it goes through
+      # these rules first. Read the real values from the stack's outputs in CloudFormation.
+      - name: Write the redaction rules
+        run: |
+          cat > "$RUNNER_TEMP/redact.sed" <<'RULES'
+          s#arn:aws[a-z-]*:[^[:space:]"']+#<ARN>#g
+          s#https://[A-Za-z0-9.-]+[.](amazonaws[.]com|amazoncognito[.]com|cloudfront[.]net|api[.]aws)[^[:space:]"']*#<URL>#g
+          s/^([A-Za-z0-9-]+[.][A-Za-z0-9]+ = ).*/\1<see the stack outputs>/
+          s/(jwtAllowedClients=)[^[:space:]"']+/\1<CLIENT_ID>/g
+          s/[a-z]{2}-[a-z]+-[0-9]_[A-Za-z0-9]{9}/<USER_POOL_ID>/g
+          s/[a-z0-9-]*stack-[a-z0-9]+-[a-z0-9]{10,14}/<BUCKET>/g
+          s/(^|[^0-9])[0-9]{12}([^0-9]|$)/\1<ACCOUNT_ID>\2/g
+          RULES
       - name: Deploy
         run: |
+          set -o pipefail
           extra=""
           if [ -x scripts/pre-deploy.sh ]; then extra=$(scripts/pre-deploy.sh); fi
           # shellcheck disable=SC2086  # extra holds separate arguments
-          npm run deploy -- -c stage="$STAGE" $extra
+          npm run deploy -- -c stage="$STAGE" $extra 2>&1 | sed -u -E -f "$RUNNER_TEMP/redact.sed"
       - name: After deploy
         run: |
-          if [ -x scripts/post-deploy.sh ]; then scripts/post-deploy.sh >> "$GITHUB_STEP_SUMMARY"; fi
+          set -o pipefail
+          redact() { sed -u -E -f "$RUNNER_TEMP/redact.sed"; }
+          if [ -x scripts/post-deploy.sh ]; then
+            { scripts/post-deploy.sh 2>&1 1>&3 | redact >&2; } 3>&1 | redact >> "$GITHUB_STEP_SUMMARY"
+          fi
           if [ -n "$CHANGE_REQUEST" ]; then echo "Deployed under change request \`$CHANGE_REQUEST\`." >> "$GITHUB_STEP_SUMMARY"; fi

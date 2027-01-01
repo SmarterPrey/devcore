@@ -63,6 +63,8 @@ jobs:
     env:
       STACK_PREFIX: ${{ needs.plan.outputs.environment == 'dev' && 'dev-' || '' }}
       CHANGE_REQUEST: ${{ needs.plan.outputs.change-request }}
+      # Not read by any step. GitHub masks a secret in the log only when the job refers to it.
+      MASKED_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -71,11 +73,13 @@ jobs:
         with:
           role-to-assume: ${{ vars.CONTENT_SYNC_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
+          mask-aws-account-id: true
       - name: Look up content bucket
         run: |
           bucket=$(aws cloudformation describe-stacks --stack-name "${STACK_PREFIX}DevopsContentMcpStack" \
             --query "Stacks[0].Outputs[?OutputKey=='ContentBucketName'].OutputValue" --output text)
           [ -n "$bucket" ] && [ "$bucket" != "None" ] || { echo "DevopsContentMcpStack has no ContentBucketName output; deploy the agent first" >&2; exit 1; }
+          echo "::add-mask::$bucket"
           echo "CONTENT_BUCKET=$bucket" >> "$GITHUB_ENV"
       # Only Markdown notes are served. Hidden paths (.obsidian, .copilot) never leave the repo, and
       # --delete removes notes deleted or renamed in the vault (the bucket is versioned).

@@ -128,6 +128,8 @@ jobs:
       environment: ${{ needs.discover.outputs.environment }}
       ref: ${{ needs.discover.outputs.ref }}
       change-request: ${{ needs.discover.outputs.change-request }}
+    secrets:
+      aws-account-id: ${{ secrets.AWS_ACCOUNT_ID }}
 
   tier2:
     needs: [discover, assess, tier1]
@@ -151,3 +153,5 @@ jobs:
       environment: ${{ needs.discover.outputs.environment }}
       ref: ${{ needs.discover.outputs.ref }}
       change-request: ${{ needs.discover.outputs.change-request }}
+    secrets:
+      aws-account-id: ${{ secrets.AWS_ACCOUNT_ID }}

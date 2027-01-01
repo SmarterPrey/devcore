@@ -1,6 +1,6 @@
 ---
 type: decisions
-updated: 2026-12-31
+updated: 2027-01-01
 tags: [decisions]
 ---
 
@@ -106,6 +106,16 @@ The choices that shape Trellis, each with what was weighed in making it. They ar
 - The notes are already public in the repository, so publishing at merge reveals nothing new. Waiting for a release would only delay corrections.
 - Quartz is downloaded at a pinned commit and run directly. Its ready-made GitHub Action is new and does not pin the actions it uses.
 - The dependency gate does not read Quartz's own lockfile. Socket Firewall still checks its packages for malware, and Quartz only processes this vault.
+
+### Public DNS is code that an administrator deploys
+
+**Decision.** A domain's public Route 53 zone is a CDK stack of its own. An administrator deploys it by hand, once for each domain. The domain name is given at deploy time and is not stored in the code.
+
+**Considerations.**
+- A domain has one live zone. The pipeline deploys each part twice, for dev and production, which would create a second zone that nothing uses and that bills monthly.
+- A mistake in this zone can stop a website and email together, so it does not change as a side effect of a merge.
+- The zone is kept if its stack is deleted. A new zone would get different name servers, and the registrar would have to be changed again.
+- Creating the zone in the console is quicker, but leaves no reviewed record of what it should contain.
 
 ## Planning and traceability
 

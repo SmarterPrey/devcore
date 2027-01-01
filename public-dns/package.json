@@ -1,0 +1,20 @@
+{
+  "name": "public-dns",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "check": "tsc --noEmit",
+    "synth": "cdk synth -c domain=example.com",
+    "deploy": "cdk deploy"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.280.0",
+    "constructs": "^10.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "aws-cdk": "^2.1152.0",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.6.0"
+  }
+}

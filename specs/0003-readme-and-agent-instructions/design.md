@@ -31,6 +31,8 @@ Seven sections after an untitled opening. The limits are ceilings; shorter is be
 
 ### What leaves the README
 
+The paths are those after spec 0001's restructure. Until then each README is in the part's present directory. How deployment, releases, sprints and the dependency gate work is in `garden/`, and the root README links to it.
+
 | Today | Goes to |
 |---|---|
 | Registry sign-in setup | `infra/registries/README.md` |
@@ -120,7 +122,7 @@ A few habits do most of the work:
 
 ## The check
 
-`.github/scripts/check-docs.sh`, run in the scan workflow from 0001 and usable before a commit.
+`.github/scripts/check-docs.sh`, run by `.github/workflows/docs.yml` on every push and pull request into `main`, and usable before a commit.
 
 - **Size:** line and heading limits for the root README and `AGENTS.md`.
 - **Empty headings:** a heading followed by the end of the file or by a heading at the same or a higher level. A heading followed directly by its own subheading is fine.

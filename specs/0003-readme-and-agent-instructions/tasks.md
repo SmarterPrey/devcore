@@ -4,7 +4,7 @@ Status: Draft (2026-12-23)
 
 Tracking issue: #12
 
-Requirement numbers refer to `requirements.md`. Start after 0001's commit 3, when the unit READMEs exist.
+Requirement numbers refer to `requirements.md`. Done before 0001's restructure: each README is in the part's present directory and moves with it.
 
 ## Before starting
 
@@ -14,27 +14,27 @@ Requirement numbers refer to `requirements.md`. Start after 0001's commit 3, whe
 
 - [x] 2. Write `AGENTS.md` from the eight groups in `design.md`, within its limit.
 - [x] 3. Write `CLAUDE.md` with the import.
-- [ ] 4. Write `.github/scripts/sync-agent-instructions.sh`; generate `.github/copilot-instructions.md`.
+- [x] 4. Write `.github/scripts/sync-agent-instructions.sh`; generate `.github/copilot-instructions.md`.
 - [ ] 5. Open the repository in Claude Code and in Copilot and ask each to state the rule about cross-unit paths. Each should answer from the instructions.
-- [ ] 6. Ignore tool-written state files under `.github/` that are not instructions.
+- [x] 6. Ignore tool-written state files under `.github/` that are not instructions.
 
 ## Root README (R1, R2, R6)
 
-- [ ] 7. Move each row of "What leaves the README" into the unit README that owns it; drop what is no longer true.
-- [ ] 8. Rewrite the root README to the seven sections, within the limits.
-- [ ] 9. Run every command in it from a fresh clone, exactly as written (R1.4).
+- [x] 7. Move each row of "What leaves the README" into the unit README that owns it; drop what is no longer true.
+- [x] 8. Rewrite the root README to the seven sections, within the limits.
+- [x] 9. Run every command in it from a fresh clone, exactly as written (R1.4).
 - [ ] 10. Read it aloud once. Cut anything that sounds like a form being filled in.
 
 ## Unit READMEs (R2, R3)
 
-- [ ] 11. Remove any empty or placeholder section from each unit README.
-- [ ] 12. Amend 0001's design to say its six sections are an order, not a quota.
+- [x] 11. Remove any empty or placeholder section from each unit README.
+- [x] 12. Amend 0001's design to say its six sections are an order, not a quota.
 
 ## Check (R7)
 
-- [ ] 13. Write `.github/scripts/check-docs.sh` with the six checks in `design.md`.
-- [ ] 14. Add it to the scan workflow and to the pre-commit instructions.
-- [ ] 15. Prove it fails: an empty heading, a broken link, and a hand edit to a generated file should each be caught.
+- [x] 13. Write `.github/scripts/check-docs.sh` with the six checks in `design.md`.
+- [x] 14. Run it in a workflow, `docs.yml`, and name it in `AGENTS.md`.
+- [x] 15. Prove it fails: an empty heading, a broken link, and a hand edit to a generated file should each be caught.
 
 ## Finish
 

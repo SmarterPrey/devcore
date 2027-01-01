@@ -46,7 +46,7 @@ The endpoint is the stack's `McpUrl` output. Every request needs both headers:
 | `Authorization` | `Bearer <Cognito access token>` (JWT sign-in), or a SigV4 signature (IAM) |
 | `X-GitHub-Token` | A GitHub token (`ghp_`, `github_pat_`, `gho_`, `ghu_` or `ghs_`) |
 
-With JWT sign-in, the access token comes from the Kiro registry's Cognito app client (see the root README).
+With JWT sign-in, the access token comes from the Kiro registry's Cognito app client (see [AgentRegistries](../../../AgentRegistries/README.md#connect-kiro)).
 
 ## Dependencies
 

@@ -4,7 +4,7 @@ Rules for coding agents working in this repository. The [README](README.md) expl
 
 ## Start here
 
-- Read the root README for the map, and a directory's own README, if it has one, before changing that directory.
+- Read the root README for the map, and a directory's own README before changing that directory.
 - Check `specs/` for a spec that covers the work, and follow it. A spec marked Draft may describe a layout that does not exist yet, so confirm paths before using them.
 
 ## Before changing anything
@@ -20,6 +20,7 @@ Rules for coding agents working in this repository. The [README](README.md) expl
 - Do not rename stacks, CloudFormation exports, roles, or workflow files. Other parts and the AWS trust policies refer to them by name.
 - Do not add a step for one part to `pipeline.yml`. Use that part's `deploy.json`, `scripts/pre-deploy.sh`, or `scripts/post-deploy.sh`.
 - Do not adopt anything that needs a stored token, key, or password. Use only GitHub Apps, identity federation, or OIDC ([spec 0001](specs/0001-repo-restructure/requirements.md), R10).
+- Keep the script names `check`, `synth` and `deploy` the same in every part.
 - Do not add files for coding tools other than Claude Code and GitHub Copilot.
 
 ## Never commit
@@ -39,6 +40,8 @@ The same limits apply to issues, pull requests, comments, and commit messages, i
 - In each part you touched, run `npm ci`, then `npm run check` (`npm run build` in `AgentRegistries`), then `npm run synth`.
 - Also run `npm run validate` in `kiro-enterprise-configuration` if you changed its `mcp-registry.json` or `AgentRegistries/shared/remote-mcp-servers.json`.
 - Also run `go test ./...` in `AgentsSkills/agents/github-mcp-server/container` if you changed it.
+- Also run `.github/scripts/check-docs.sh` if you changed a Markdown file.
+- After editing this file, run `.github/scripts/sync-agent-instructions.sh`. Never edit `.github/copilot-instructions.md` by hand.
 - If a check fails or cannot run, say so. Do not report the work as verified.
 
 ## Stop and ask
@@ -61,7 +64,7 @@ Ask before you:
 ## Done means
 
 - The checks above pass.
-- Each document that describes a command, path, input, or rule you changed is updated in the same pull request.
+- Each document that describes a command, path, input, or rule you changed is updated in the same pull request. Details of one part go in that part's README, not the root README.
 - Each commit names its issue (`Refs #<number>`), and the pull request that finishes the work closes it (`Closes #<number>`).
 - The spec's tasks and the issue's checklist are ticked.
 - Your summary says what was verified and what was not.

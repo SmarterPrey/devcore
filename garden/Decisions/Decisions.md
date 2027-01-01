@@ -185,7 +185,7 @@ The choices that shape Trellis, each with what was weighed in making it. They ar
 
 ### One source for assistant instructions
 
-**Decision.** Instructions for coding assistants come from one source file, for Claude Code and Copilot. Tool-specific directories for other assistants are not kept.
+**Decision.** Instructions for coding assistants come from one source file, `AGENTS.md`. Claude Code imports it, and a script writes Copilot's copy. A check fails when the two differ. Tool-specific directories for other assistants are not kept.
 
 **Considerations.**
 - Several hand-maintained copies drift apart.

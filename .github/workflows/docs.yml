@@ -1,0 +1,19 @@
+name: Docs
+
+# Checks every Markdown document: limits, empty headings, placeholders, links, commands, and that
+# the Copilot instructions match AGENTS.md. Run the same script locally before a commit.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: .github/scripts/check-docs.sh

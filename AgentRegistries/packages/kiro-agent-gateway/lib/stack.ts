@@ -58,7 +58,7 @@ export class KiroAgentGatewayStack extends Stack {
     // Imported by the skills publisher (AgentsSkills/skills-publisher).
     new CfnOutput(this, 'RegistryArn', { value: registry.attrRegistryArn, exportName: `${stackPrefix(this)}AgentRegistries-KiroRegistryArn` });
 
-    // What a Kiro user needs (see the root README).
+    // What a Kiro user needs (see the README in AgentRegistries).
     new CfnOutput(this, 'RegistryMcpUrl', { value: `https://agent-registry.${this.region}.api.aws/registry/${registry.attrRegistryId}/mcp` });
     new CfnOutput(this, 'KiroClientId', { value: client.userPoolClientId });
     new CfnOutput(this, 'UserPoolId', { value: userPool.userPoolId });

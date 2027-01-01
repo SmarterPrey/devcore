@@ -3,8 +3,8 @@
 extends: default
 configuration:
   pageTitle: Trellis
-  # The address of the site, without https://. Change it when the custom domain is set up.
-  baseUrl: smarterprey.github.io/trellis
+  # Replaced by build.sh. The workflow passes the address from the repository's Pages settings.
+  baseUrl: localhost:8080
   analytics: null
   fonts:
     fontOrigin: selfHosted # readers' browsers do not contact Google

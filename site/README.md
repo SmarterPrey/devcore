@@ -19,7 +19,7 @@ Then open http://localhost:8080. The first run downloads Quartz. Run it again to
 | `build.sh` | Downloads Quartz at a pinned commit and builds the site into `site/public` |
 | `check-links.mjs` | Fails the build on a link to a missing note |
 | `serve.mjs` | Serves the built site for a preview |
-| `quartz.config.yaml` | Title, address and which parts of Quartz are on |
+| `quartz.config.yaml` | Title, and which parts of Quartz are on |
 
 `Welcome.md` becomes the home page. A link to a note that does not exist fails the build, and the message names the line. Drawings in `Excalidraw` are left out.
 
@@ -27,7 +27,7 @@ Then open http://localhost:8080. The first run downloads Quartz. Run it again to
 
 `publish-site.yml` builds the site on each pull request that changes it, and publishes it on each push to `main`. The repository's Pages source must be set to **GitHub Actions**.
 
-To change the address, update `baseUrl` in `quartz.config.yaml` and the custom domain in the Pages settings.
+The build reads the site's address from the Pages settings. To change it, set the custom domain there, then run `publish-site.yml` by hand.
 
 ## Updating Quartz
 

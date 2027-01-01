@@ -4,6 +4,8 @@
 #   site/build.sh            writes the site to site/public
 #   site/build.sh --serve    also serves it at http://localhost:8080 for a preview
 #
+# SITE_ADDRESS is where the site will be published, without https://. The workflow sets it.
+#
 # Needs git and Node.js 22.22 or later. Quartz is downloaded once, to site/.quartz.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -40,7 +42,11 @@ trap 'rm -rf "$content"' EXIT
 done
 mv "$content/Welcome.md" "$content/index.md"
 
+address=${SITE_ADDRESS:-localhost:8080}
+[[ "$address" =~ ^[A-Za-z0-9./:-]+$ ]] || { echo "SITE_ADDRESS is not an address: $address" >&2; exit 1; }
+sed "s#^  baseUrl: .*#  baseUrl: $address#" quartz.config.yaml >.quartz/site.config.yaml
+
 cd .quartz
-npx quartz plugin install --config ../quartz.config.yaml
-npx quartz build --config ../quartz.config.yaml --directory "$content" --output ../public
+npx quartz plugin install --config site.config.yaml
+npx quartz build --config site.config.yaml --directory "$content" --output ../public
 [ "${1:-}" != --serve ] || node ../serve.mjs

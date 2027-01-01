@@ -1,6 +1,6 @@
 ---
 type: platform
-updated: 2026-12-23
+updated: 2027-01-01
 tags: [platform, pipeline, github-actions]
 ---
 
@@ -33,7 +33,9 @@ Each unit is deployed by the same reusable workflow, which has no step that belo
 
 ## Access
 
-Each deploy job gets short-lived AWS credentials through OIDC. The dependency gate has no AWS access at all. No job reads a secret.
+Each deploy job gets short-lived AWS credentials through OIDC. The dependency gate has no AWS access at all. No job reads a stored credential.
+
+Run logs are public, so deploy output hides resource names, URLs and ARNs before it is printed. To see a real value, open the stack's outputs in CloudFormation. The account number is kept as a GitHub secret, `AWS_ACCOUNT_ID`, only because GitHub hides a secret's value wherever it appears in a log.
 
 ## The vault
 

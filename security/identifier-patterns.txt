@@ -1,0 +1,16 @@
+# Shapes of values that must not be published (spec 0001, R9.1).
+# One per line: a name, a tab, and a Perl-compatible regular expression.
+# Names of people, organizations and domains are not listed here, because a list of them would
+# itself identify the owner. They are kept outside the repository (R9.7).
+# Lockfiles and vendored plugins need exceptions: they hold long numbers and maintainers' addresses.
+aws-account-number	(?<!\d)\d{12}(?!\d)
+aws-arn-with-account	arn:aws[\w-]*:[\w-]+:[\w-]*:\d{12}:
+aws-access-key	\b(?:AKIA|ASIA|AROA|AIDA)(?![A-Z0-9]*EXAMPLE)[A-Z0-9]{16}\b
+cognito-pool-id	\b[a-z]{2}-[a-z]+-\d_[A-Za-z0-9]{9}\b
+deployed-url	https://(?!docs\.)[\w.-]+\.(?:amazoncognito\.com|amazonaws\.com|cloudfront\.net)
+hosted-zone-id	\bZ0[A-Z0-9]{12,30}\b
+stack-bucket-name	[a-z0-9-]*stack-[a-z0-9]+-[a-z0-9]{10,14}\b
+email-address	[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:com|net|org|io|ai|dev|co|edu|gov)\b
+home-path	/(?:Users|home)/(?!runner\b|node\b|app\b|user\b|<)[A-Za-z][\w.-]+
+private-key	-----BEGIN [A-Z ]*PRIVATE KEY-----
+github-token	\bgh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,}

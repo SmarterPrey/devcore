@@ -1,6 +1,6 @@
 # github-oidc-setup
 
-Lets this repository's workflows sign in to AWS without stored keys. It creates GitHub's OIDC provider and one role for each of seven workflows, in each of two GitHub environments: `production` and `dev`.
+Lets this repository's workflows sign in to AWS without stored keys. It creates GitHub's OIDC provider, and one role for each of seven workflows in each of two GitHub environments: `production` and `dev`. An eighth role, for the image scan, exists only in `dev`.
 
 Each role trusts one environment of one repository, so a dev run cannot assume a production role. The roles deploy through the CDK bootstrap roles and hold few permissions of their own.
 
@@ -44,6 +44,8 @@ for env in production dev; do
   done
   gh variable set CONTENT_SYNC_ROLE_ARN --repo "$repo" --env "$env" --body "arn:aws:iam::${account}:role/github-${prefix}content-sync"
 done
+gh variable set SCAN_ROLE_ARN --repo "$repo" --env dev --body "arn:aws:iam::${account}:role/github-dev-scan"
+gh secret set AWS_ACCOUNT_ID --repo "$repo" --body "$account"    # so that GitHub masks it in logs
 ```
 
 The environment names must match the role trust exactly. Protect `production` in the repository's settings: allow only release tags, and require a reviewer if you want one. For `dev`, allow `main` and the branches you test from.

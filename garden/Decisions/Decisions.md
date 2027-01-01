@@ -38,6 +38,17 @@ The choices that shape Trellis, each with what was weighed in making it. They ar
 - Not pinning means trusting the publisher's main branch on every run. That trust is accepted for this one tool.
 - Automatic fix pull requests add noise before the team has a routine for reviewing them.
 
+### Scan infrastructure and images with cdk-nag and Amazon ECR
+
+**Decision.** cdk-nag checks every CDK app's finished template. Amazon ECR's basic scanning checks the container images that are deployed. Both report to GitHub code scanning. Findings do not block a merge yet.
+
+**Considerations.**
+- Snyk covers both with one tool, but needs a stored token. That rules it out.
+- cdk-nag could be added to each app. One shared scanner keeps the apps free of it, and covers a new app without anyone remembering to.
+- ECR's basic scanning is free and covers operating system packages only. Enhanced scanning also covers language packages, but is charged for, and the [[Dependency gate]] already covers npm packages. Go code in an image is not covered.
+- Images are scanned where they are deployed and not in the pull request, because new vulnerabilities are published for images that have not changed.
+- Blocking from the first day would stop all work until every existing finding is handled.
+
 ### Update packages with a script
 
 **Decision.** npm packages are updated every week by a script, `.github/scripts/update-deps.sh`. A scheduled Claude Code task runs it and opens one pull request, which a person reviews and merges. Dependabot opens no pull requests. GitHub's security alerts stay on.

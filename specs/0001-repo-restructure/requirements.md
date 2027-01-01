@@ -93,6 +93,7 @@ As the owner of a public repository, I want no committed file to identify my acc
 - R9.6 Documentation uses fixed placeholders (`<ACCOUNT_ID>`, `<ORG>/<REPO>`, `example.com`) or commands that derive the value.
 - R9.7 A check runs on every push and pull request and fails when R9.1 is violated. The same check can run locally before a commit. Its list of specific names to reject is itself held outside the repository.
 - R9.8 Per-user editor state is not tracked: Obsidian workspace state and plugin settings files.
+- R9.9 Issues, pull requests, comments, and commit messages follow R9.1. They, and tracked files, also leave out the owner's domain names, DNS records, and the providers of the owner's DNS, email, and payments, even where these can be looked up elsewhere.
 
 ### R10. No stored credentials
 
